@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FIFA Draft &amp; Liga – Pelcík vs. David</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #050811;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Stadionový noční podklad */
+    .stadium-bg {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 55%),
+        radial-gradient(circle at 90% 15%, rgba(6, 182, 212, 0.12), transparent 45%),
+        #070d19;
+    }
+
+    /* Trávníkový podklad pro sestavu i Betano Live Tracker */
+    .pitch-surface {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(16, 185, 129, 0.15) 0px,
+          rgba(16, 185, 129, 0.15) 24px,
+          rgba(6, 78, 59, 0.32) 24px,
+          rgba(6, 78, 59, 0.32) 48px
+        ),
+        radial-gradient(circle at center, rgba(20, 184, 166, 0.2), rgba(4, 15, 22, 0.95));
+    }
+
+    /* Autentický Panini FIFA World Cup 2026 rám kartičky */
+    .panini-sticker-frame {
+      background: linear-gradient(155deg, #d7f3ef 0%, #99d8d0 52%, #76c2b8 100%);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.75), 0 0 24px rgba(45, 212, 191, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .panini-sticker-gold {
+      background: linear-gradient(155deg, #fef08a 0%, #eab308 45%, #a16207 100%);
+      border: 3px solid #fef9c3;
+      box-shadow: 0 20px 40px -10px rgba(234, 179, 8, 0.45), 0 0 28px rgba(250, 204, 21, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Holografický odlesk na vzácných kartách */
+    @keyframes holoShimmer {
+      0% { transform: translateX(-140%) rotate(22deg); }
+      60%, 100% { transform: translateX(220%) rotate(22deg); }
+    }
+    .holo-foil::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 35%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0.05) 65%,
+        transparent 100%
+      );
+      pointer-events: none;
+      animation: holoShimmer 3.6s infinite ease-in-out;
+    }
+
+    /* Animace kola štěstí */
+    .wheel-disc {
+      background: conic-gradient(
+        #10b981 0deg 45deg,
+        #0284c7 45deg 90deg,
+        #f59e0b 90deg 135deg,
+        #14b8a6 135deg 180deg,
+        #6366f1 180deg 225deg,
+        #ec4899 225deg 270deg,
+        #22c55e 270deg 315deg,
+        #eab308 315deg 360deg
+      );
+      transition: transform 1.55s cubic-bezier(0.14, 1, 0.28, 1);
+    }
+
+    /* Živý míč a stopa na Betano trackeru */
+    .tracker-ball {
+      transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), top 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 0 26px rgba(16, 185, 129, 0.9);
+    }
+
+    @keyframes zonePulse {
+      0%, 100% { background-color: rgba(16, 185, 129, 0.12); }
+      50% { background-color: rgba(16, 185, 129, 0.32); }
+    }
+    .zone-active {
+      animation: zonePulse 0.85s infinite ease-in-out;
+    }
+
+    @keyframes popReveal {
+      0% { transform: scale(0.92); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .card-reveal-anim {
+      animation: popReveal 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#050811] text-slate-100 flex justify-center items-start min-h-screen sm:py-3">
+  <!-- Mobilní rám aplikace -->
+  <div id="appShell" class="w-full max-w-[440px] min-h-screen sm:min-h-[860px] stadium-bg sm:rounded-[34px] sm:border sm:border-slate-800/90 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+
+    <!-- ==================== HORNÍ LIŠTA (SEZÓNA, ONLINE STATUS, ROZPOČTY) ==================== -->
+    <header class="sticky top-0 z-30 bg-[#080f1d]/95 backdrop-blur-md border-b border-slate-800/90 px-3.5 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-base shrink-0 shadow-md">
+            ⚽
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-black tracking-tight text-white truncate">FIFA Draft &amp; Liga</h1>
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-black text-emerald-300 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                LIVE 1v1
+              </span>
+            </div>
+            <p id="seasonRoundSubtitle" class="text-[11px] font-bold text-teal-300 truncate">Sezóna 2026/27 • 1. kolo z 8</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btnSoundToggle"
+            type="button"
+            class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xs font-bold text-teal-300 border border-slate-700 transition"
+            title="Zvukové efekty"
+            aria-label="Zvukové efekty"
+          >
+            🔊
+          </button>
+          <button
+            id="btnOpenContractsModal"
+            type="button"
+            class="px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-[11px] font-extrabold text-amber-300 border border-amber-400/35 transition flex items-center gap-1"
+            title="Přestupové nabídky a smlouvy"
+          >
+            <span>📝</span>
+            <span id="contractsBadgeCount">0</span>
+          </button>
+          <button
+            id="btnResetAll"
+            type="button"
+            class="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950/70 active:scale-95 text-xs font-bold text-slate-300 hover:text-rose-300 border border-slate-700 transition"
+            title="Nová hra"
+            aria-label="Nová hra"
+          >
+            ↺
+          </button>
+        </div>
+      </div>
+
+      <!-- Rozpočty & OVR Pelcík vs David (Online) -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-2xl bg-gradient-to-r from-emerald-950/90 to-slate-900 border border-emerald-500/40 px-3 py-1.5 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-400 flex items-center gap-1">
+              <span>Pelcík (Ty)</span>
+            </div>
+            <div id="hdrPelcikBudget" class="text-sm font-black text-white tabular-nums truncate">100 000</div>
+          </div>
+          <div class="text-right shrink-0 pl-1">
+            <div class="text-[9px] text-slate-400 font-bold">OVR</div>
+            <div id="hdrPelcikOvr" class="text-xs font-black text-emerald-300 tabular-nums">63</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-r from-slate-900 to-cyan-950/85 border border-cyan-400/40 px-3 py-1.5 flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-extrabold text-cyan-300 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+              <span>David • Online</span>
+            </div>
+            <div id="hdrDavidBudget" class="text-sm font-black text-white tabular-nums truncate">100 000</div>
+          </div>
+          <div class="text-right shrink-0 pl-1">
+            <div class="text-[9px] text-slate-400 font-bold">OVR</div>
+            <div id="hdrDavidOvr" class="text-xs font-black text-cyan-300 tabular-nums">63</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== HLAVNÍ OBSAH OBRAZOVEK ==================== -->
+    <main class="flex-1 px-3.5 pt-3 pb-24 space-y-3.5 overflow-y-auto no-scrollbar">
+
+      <!-- =================================================================== -->
+      <!-- OBRAZOVKA 1: KOLO ŠTĚSTÍ & PANINI 2026 AUKCE S ŽETONY               -->
+      <!-- =================================================================== -->
+      <section id="screenAuction" class="space-y-3">
+        <!-- Kolo štěstí -->
+        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+              <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[9px] border-t-white drop-shadow"></div>
+              <div id="wheelDisc" class="wheel-disc w-full h-full rounded-full border-2 border-white/85 shadow-lg flex items-center justify-center">
+                <div class="w-5 h-5 rounded-full bg-slate-950 border border-white/60 flex items-center justify-center text-[9px] font-black text-white">
+                  26
+                </div>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-teal-300">Panini World Cup 2026</div>
+              <div class="text-sm font-black text-white truncate">Losování karet &amp; Aukce</div>
+              <div id="poolCounterLabel" class="text-[11px] text-slate-400 mt-0.5">Zbývá v balíčku: 65 karet</div>
+            </div>
+          </div>
+
+          <button
+            id="btnSpinWheel"
+            type="button"
+            class="px-3.5 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/25 transition shrink-0"
+          >
+            🎡 Roztočit
+          </button>
+        </div>
+
+        <!-- AUTENTICKÁ SBĚRATELSKÁ KARTIČKA PANINI FIFA WORLD CUP 2026 -->
+        <div id="paniniCardContainer" class="card-reveal-anim">
+          <!-- Dynamicky vygenerovaná Panini 2026 karta s portrétem, dresem a číslem 26 -->
+        </div>
+
+        <!-- Aukční pult: Aktuální nabídka + Status David (Online) -->
+        <div class="rounded-3xl bg-slate-900/95 border border-slate-800 p-3.5 space-y-3 shadow-xl">
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-700/80 p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Aktuální nabídka v aukci</div>
+              <div id="aucCurrentBid" class="text-2xl font-black text-white tabular-nums">18 000</div>
+              <div id="aucPendingHint" class="text-[10px] text-emerald-300 font-bold hidden">Připraveno k potvrzení</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Nejvyšší příhoz</div>
+              <div id="aucLeaderBadge" class="text-xs font-black px-2.5 py-1 rounded-xl bg-slate-800 text-slate-200 inline-block mt-0.5">
+                Start
+              </div>
+            </div>
+          </div>
+
+          <!-- Živý chat / status hráče David • Online -->
+          <div class="rounded-2xl bg-cyan-950/50 border border-cyan-400/35 px-3 py-2.5 flex items-center gap-2.5 text-xs">
+            <div class="relative shrink-0">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-xs">
+                D
+              </div>
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-cyan-300 text-[11px]">David • Online</span>
+                <span id="davidThinkSpinner" class="hidden text-[10px] font-bold text-emerald-300 animate-pulse">píše nabídku...</span>
+              </div>
+              <p id="davidAucMsg" class="text-slate-100 leading-snug text-[11px] mt-0.5">
+                Čau Pelcíku! Sleduju kartu a přemýšlím, kolik přihodím.
+              </p>
+            </div>
+          </div>
+
+          <!-- Žetony Pelcíka: +100, +200, +500, +1 000, +2 000, +5 000 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold text-slate-200">Žetony Pelcíka (klikni pro navýšení):</span>
+              <button
+                id="btnResetStagedBid"
+                type="button"
+                class="text-[10px] font-bold text-slate-400 hover:text-white underline"
+              >
+                Vynulovat příhoz
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-chip="100" class="chip-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-black text-amber-200 tabular-nums transition shadow">+100</button>
+              <button type="button" data-chip="200" class="chip-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-black text-amber-200 tabular-nums transition shadow">+200</button>
+              <button type="button" data-chip="500" class="chip-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-black text-emerald-300 tabular-nums transition shadow">+500</button>
+              <button type="button" data-chip="1000" class="chip-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-black text-emerald-300 tabular-nums transition shadow">+1 000</button>
+              <button type="button" data-chip="2000" class="chip-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-black text-teal-300 tabular-nums transition shadow">+2 000</button>
+              <button type="button" data-chip="5000" class="chip-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-xs font-black text-teal-300 tabular-nums transition shadow">+5 000</button>
+            </div>
+          </div>
+
+          <!-- Potvrdit příhoz / Ukončit a přenechat -->
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              id="btnConfirmBid"
+              type="button"
+              class="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-105 active:scale-95 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 transition"
+            >
+              ✓ Potvrdit příhoz
+            </button>
+            <button
+              id="btnCloseOrPassAuction"
+              type="button"
+              class="py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 border border-slate-600 font-extrabold text-xs transition"
+            >
+              Ukončit / Přenechat
+            </button>
+          </div>
+        </div>
+
+        <!-- Historie uzavřených aukcí -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Poslední přestupy z aukce</h3>
+            <span id="aucHistoryCount" class="text-[11px] text-slate-400">0 hráčů</span>
+          </div>
+          <div id="aucHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar text-xs">
+            <div class="text-slate-500 text-center py-2">Zatím neproběhl žádný nákup.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- OBRAZOVKA 2: SESTAVA 11 HRÁČŮ, FORMACE A POROVNÁNÍ SÍLY             -->
+      <!-- =================================================================== -->
+      <section id="screenSquad" class="space-y-3 hidden">
+        <!-- Porovnání síly týmů Pelcík vs David (Online) -->
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-300">Porovnání síly týmů</span>
+            <span id="squadCompareVerdict" class="text-[11px] font-extrabold text-emerald-300">Vyrovnané</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2">
+              <div class="text-[10px] text-slate-400 font-bold">ÚTOK (ATT)</div>
+              <div class="text-xs font-black mt-0.5 tabular-nums">
+                <span id="cmpPelcikAtt" class="text-emerald-400">63</span>
+                <span class="text-slate-600 mx-1">vs</span>
+                <span id="cmpDavidAtt" class="text-cyan-300">63</span>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2">
+              <div class="text-[10px] text-slate-400 font-bold">ZÁLOHA (MID)</div>
+              <div class="text-xs font-black mt-0.5 tabular-nums">
+                <span id="cmpPelcikMid" class="text-emerald-400">63</span>
+                <span class="text-slate-600 mx-1">vs</span>
+                <span id="cmpDavidMid" class="text-cyan-300">63</span>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-2">
+              <div class="text-[10px] text-slate-400 font-bold">OBRANA (DEF/GK)</div>
+              <div class="text-xs font-black mt-0.5 tabular-nums">
+                <span id="cmpPelcikDef" class="text-emerald-400">63</span>
+                <span class="text-slate-600 mx-1">vs</span>
+                <span id="cmpDavidDef" class="text-cyan-300">63</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnShowPelcikSquad" type="button" class="py-2 px-3 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition">
+              Pelcík (11ka)
+            </button>
+            <button id="btnShowDavidSquad" type="button" class="py-2 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 transition">
+              David • Online (11ka)
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <label for="squadFormationSelect" class="text-xs font-bold text-slate-300">Formace:</label>
+            <select
+              id="squadFormationSelect"
+              class="flex-1 max-w-[215px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-black text-white focus:border-emerald-400 focus:outline-none"
+            >
+              <option value="4-3-3">4-3-3 (Útočná křídla)</option>
+              <option value="4-4-2">4-4-2 (Dva hroty)</option>
+              <option value="4-2-3-1">4-2-3-1 (Moderní střed)</option>
+              <option value="3-5-2">3-5-2 (Dominance zálohy)</option>
+              <option value="5-3-2">5-3-2 (Pevný blok)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Vizuální hřiště pro 11 hráčů s mini Panini kartičkami -->
+        <div class="rounded-3xl pitch-surface border border-emerald-500/35 p-3 relative overflow-hidden">
+          <div class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 border-t border-dashed border-emerald-200/20"></div>
+          <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border border-emerald-200/20"></div>
+
+          <div class="flex items-center justify-between mb-2 relative z-10">
+            <span id="pitchHeaderLabel" class="text-xs font-black text-emerald-200 bg-slate-950/85 px-2.5 py-1 rounded-xl">
+              Pelcík • 4-3-3 • OVR 63
+            </span>
+            <button
+              id="btnAutoBestEleven"
+              type="button"
+              class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-teal-300 border border-teal-500/30 transition"
+            >
+              ✨ Nejlepší 11ka
+            </button>
+          </div>
+
+          <div id="pitchGridRows" class="space-y-2 relative z-10 py-1">
+            <!-- Dynamické sloty 11 hráčů -->
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 px-3 py-2 text-[11px] text-slate-300">
+          <span>Ťukni na pozici na hřišti a pak na náhradníka níže pro vystřídání do základu.</span>
+        </div>
+
+        <!-- Lavička a celý kádr -->
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 id="rosterBoxTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Kádr a lavička (Pelcík)</h3>
+            <span id="rosterBoxCount" class="text-[11px] text-slate-400">11 hráčů</span>
+          </div>
+          <div id="rosterCardsList" class="space-y-1.5 max-h-60 overflow-y-auto no-scrollbar">
+            <!-- Dynamický seznam -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- OBRAZOVKA 3: ŽIVÝ ZÁPAS (BETANO LIVE TRACKER)                       -->
+      <!-- =================================================================== -->
+      <section id="screenMatch" class="space-y-3 hidden">
+        <!-- Rozpis aktuálního kola -->
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-teal-300" id="fixtureRoundTitle">1. kolo ligy</span>
+            <span id="fixtureMatchBadge" class="text-[11px] font-bold text-slate-300">Hlavní duel</span>
+          </div>
+          <div id="roundFixturesPreview" class="space-y-1.5 text-xs">
+            <!-- Dynamický rozpis zápasů kola -->
+          </div>
+        </div>
+
+        <!-- Tabule skóre a časomíra -->
+        <div class="rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 p-3.5 relative overflow-hidden">
+          <div id="goalCelebrationBox" class="hidden absolute inset-0 z-20 bg-emerald-950/94 backdrop-blur-sm flex flex-col items-center justify-center text-center p-4">
+            <div class="text-3xl mb-1">⚽🔥</div>
+            <div id="goalCelTeam" class="text-xs font-black uppercase tracking-widest text-emerald-300">GÓL!</div>
+            <div id="goalCelPlayer" class="text-lg font-black text-white mt-0.5">Střelec</div>
+            <div id="goalCelMinute" class="text-xs font-bold text-teal-200 mt-0.5">34'</div>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span id="liveMatchBadge" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800 text-teal-300">
+              Připraveno k výkopu
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span id="liveMinuteText" class="text-base font-black text-white tabular-nums px-1.5">0'</span>
+              <button
+                id="btnMatchSpeed"
+                type="button"
+                class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-amber-300 border border-slate-700"
+              >
+                1x
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 items-center text-center gap-2">
+            <div class="min-w-0">
+              <div id="matchHomeName" class="text-xs font-black text-emerald-400 truncate">Pelcík</div>
+              <div id="matchHomeOvr" class="text-[11px] text-slate-400 font-bold tabular-nums">OVR 63</div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 border border-slate-700/90 py-2 px-2">
+              <div id="matchScoreDisplay" class="text-2xl font-black text-white tracking-wider tabular-nums">0 : 0</div>
+              <div id="matchFormationsDisplay" class="text-[10px] text-slate-400 font-semibold truncate">4-3-3 vs 4-3-3</div>
+            </div>
+
+            <div class="min-w-0">
+              <div id="matchAwayName" class="text-xs font-black text-cyan-300 truncate">David • Online</div>
+              <div id="matchAwayOvr" class="text-[11px] text-slate-400 font-bold tabular-nums">OVR 63</div>
+            </div>
+          </div>
+
+          <div id="matchScorersBox" class="mt-2.5 pt-2 border-t border-slate-800/80 text-[11px] space-y-0.5 min-h-[20px]">
+            <div class="text-slate-500 text-center">Zatím bez branek</div>
+          </div>
+        </div>
+
+        <!-- Betano Live Match Tracker 2D Hřiště -->
+        <div class="rounded-3xl pitch-surface border border-emerald-500/35 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Live Match Tracker</span>
+            </span>
+            <span id="trackerActionPill" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-950/90 text-teal-200 border border-teal-500/30 truncate max-w-[215px]">
+              Čeká se na výkop
+            </span>
+          </div>
+
+          <div class="relative h-28 rounded-2xl border border-emerald-200/30 overflow-hidden grid grid-cols-3">
+            <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 border-l border-white/25"></div>
+            <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full border border-white/25"></div>
+            <div class="pointer-events-none absolute inset-y-4 left-0 w-6 border-r border-y border-white/25"></div>
+            <div class="pointer-events-none absolute inset-y-4 right-0 w-6 border-l border-y border-white/25"></div>
+
+            <div id="pitchZoneDef" class="border-r border-white/10 p-1.5 flex flex-col justify-between">
+              <span class="text-[9px] font-black uppercase text-rose-300/90 bg-slate-950/60 px-1.5 py-0.5 rounded w-fit">Obrana</span>
+              <span class="text-[9px] text-slate-300/80">Vápno Pelcík</span>
+            </div>
+
+            <div id="pitchZoneMid" class="border-r border-white/10 p-1.5 flex flex-col justify-between items-center">
+              <span class="text-[9px] font-black uppercase text-teal-200 bg-slate-950/60 px-1.5 py-0.5 rounded">Střed pole</span>
+              <span class="text-[9px] text-slate-300/80">Kombinace</span>
+            </div>
+
+            <div id="pitchZoneAtt" class="p-1.5 flex flex-col justify-between items-end">
+              <span class="text-[9px] font-black uppercase text-emerald-300 bg-slate-950/60 px-1.5 py-0.5 rounded">Útok / Vápno</span>
+              <span class="text-[9px] text-slate-300/80">Šance na gól</span>
+            </div>
+
+            <div
+              id="trackerBall"
+              style="left: 50%; top: 50%;"
+              class="tracker-ball absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-slate-950 flex items-center justify-center text-[9px] z-10"
+            >
+              ⚽
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center bg-slate-950/80 rounded-2xl p-2 border border-slate-800">
+            <div>
+              <div class="text-[10px] text-slate-400">Držení míče</div>
+              <div id="liveStatPoss" class="text-xs font-black text-white tabular-nums">50% – 50%</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Nebezpečné útoky</div>
+              <div id="liveStatDanger" class="text-xs font-black text-amber-300 tabular-nums">0 – 0</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Střely / Tyče</div>
+              <div id="liveStatShots" class="text-xs font-black text-emerald-300 tabular-nums">0 – 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Živá taktika Pelcíka -->
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-white">Živá taktika Pelcíka</span>
+            <button
+              id="btnQuickSubInMatch"
+              type="button"
+              class="px-2.5 py-1 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 active:scale-95 text-[11px] font-extrabold text-teal-300 border border-teal-400/35 transition"
+            >
+              🔄 Vystřídat hráče
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-match-tactic="defensive" class="m-tactic-btn py-2.5 px-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-black text-slate-200 transition">
+              🛡️ Beton
+            </button>
+            <button type="button" data-match-tactic="balanced" class="m-tactic-btn py-2.5 px-1.5 rounded-xl bg-emerald-500 border border-emerald-400 text-[11px] font-black text-slate-950 transition">
+              ⚖️ Vyvážená
+            </button>
+            <button type="button" data-match-tactic="attacking" class="m-tactic-btn py-2.5 px-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-black text-slate-200 transition">
+              🔥 Totální útok
+            </button>
+          </div>
+
+          <p id="matchTacticHint" class="text-[11px] text-slate-400 leading-snug">
+            Vyvážená hra: stabilní kontrola středu bez odkrytí obrany.
+          </p>
+
+          <button
+            id="btnPlayRoundMatch"
+            type="button"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:brightness-105 active:scale-95 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 transition"
+          >
+            ▶ Odehrát 1. kolo ligy
+          </button>
+        </div>
+
+        <!-- Výsledek kola a odměny -->
+        <div id="roundSummaryCard" class="hidden rounded-3xl bg-gradient-to-br from-emerald-950/90 to-slate-900 border border-emerald-400/40 p-3.5 space-y-1.5">
+          <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Výsledek kola</div>
+          <div id="roundSummaryTitle" class="text-sm font-black text-white">Pelcík vyhrál!</div>
+          <div id="roundSummaryReward" class="text-xs font-semibold text-teal-200">+30 000 žetonů připsáno.</div>
+          <div id="roundOtherResults" class="text-[11px] text-slate-300 pt-1 border-t border-white/10"></div>
+        </div>
+
+        <!-- Podrobný komentář událostí na hřišti -->
+        <div class="rounded-3xl bg-slate-900/85 border border-slate-800 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Živý komentář utkání</h3>
+            <span id="matchEventsCount" class="text-[11px] text-slate-400">0 událostí</span>
+          </div>
+          <div id="matchCommentaryFeed" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar text-xs">
+            <div class="text-slate-500 text-center py-4">Spusť kolo a sleduj všechny šance, tyče, karty i brejky.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- OBRAZOVKA 4: LIGOVÁ TABULKA (5 TÝMŮ) & POSEZÓNNÍ SMLOUVY            -->
+      <!-- =================================================================== -->
+      <section id="screenLeague" class="space-y-3 hidden">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-black text-white">Společná liga (5 týmů)</h2>
+              <p class="text-[11px] text-slate-400">Výhra +30 000 • Remíza +10 000 • Prohra +3 000</p>
+            </div>
+            <span id="leagueSeasonBadge" class="px-2.5 py-1 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-400/30 text-xs font-black">
+              2026/27
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                  <th class="py-2 pr-1">#</th>
+                  <th class="py-2">Tým</th>
+                  <th class="py-2 text-center">OVR</th>
+                  <th class="py-2 text-center">Z</th>
+                  <th class="py-2 text-center">Skóre</th>
+                  <th class="py-2 text-right">B</th>
+                </tr>
+              </thead>
+              <tbody id="leagueTableBody" class="divide-y divide-slate-800/70">
+                <!-- Dynamická tabulka -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Hráči a týmy v lize</h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-cyan-300 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                  <span>David • Online</span>
+                </div>
+                <div class="text-[11px] text-slate-400">Připojený online soupeř – draží v aukcích a ladí svou formaci.</div>
+              </div>
+              <span id="profileDavidOvr" class="text-xs font-black text-cyan-300 shrink-0">OVR 63</span>
+            </div>
+
+            <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-slate-200">Sova (AI)</div>
+                <div class="text-[11px] text-slate-400">Fotbalu vůbec nerozumí, chaotické rozestavení a slabší kádr.</div>
+              </div>
+              <span class="text-xs font-black text-slate-400 shrink-0">OVR 62</span>
+            </div>
+
+            <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-amber-500/25 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-amber-300">Vilda</div>
+                <div class="text-[11px] text-slate-400">Velmi dobrý taktik, silný kádr a po sezóně přetahuje hvězdy!</div>
+              </div>
+              <span class="text-xs font-black text-amber-300 shrink-0">OVR 83</span>
+            </div>
+
+            <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-rose-500/30 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-rose-300">Ligový mistr</div>
+                <div class="text-[11px] text-slate-400">Nejsilnější šampion ligy s hvězdnou sestavou a smrtícím útokem.</div>
+              </div>
+              <span class="text-xs font-black text-rose-300 shrink-0">OVR 89</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="newSeasonBox" class="hidden rounded-3xl bg-gradient-to-r from-amber-950/80 to-slate-900 border border-amber-400/40 p-4 space-y-2">
+          <div class="text-xs font-black uppercase tracking-wider text-amber-300">Konec sezóny!</div>
+          <p id="seasonChampionText" class="text-xs text-slate-200">Sezóna dohrána. Zkontroluj smlouvy hráčů a odstartuj nový ročník (+10 000 pro každého).</p>
+          <button
+            id="btnStartNextSeason"
+            type="button"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-xs shadow-lg transition"
+          >
+            🎉 Zahájit novou sezónu (+10 000 žetonů)
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- OBRAZOVKA 5: SBĚRATELSKÉ ALBUM PANINI 2026                          -->
+      <!-- =================================================================== -->
+      <section id="screenAlbum" class="space-y-3 hidden">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-black text-white">Album Panini World Cup 2026</h2>
+              <p id="albumStatsSubtitle" class="text-[11px] text-teal-300">Vlastněné kartičky: 0 / 65</p>
+            </div>
+            <select
+              id="albumFilterSelect"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none"
+            >
+              <option value="all">Všechny karty</option>
+              <option value="pelcik">Karty Pelcíka</option>
+              <option value="david">Karty Davida (Online)</option>
+              <option value="pool">Volné v balíčku</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="albumGridContainer" class="grid grid-cols-2 gap-2.5">
+          <!-- Dynamicky vygenerované miniatury Panini 2026 karet -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== SPODNÍ NAVIGAČNÍ LIŠTA (5 ZÁLOŽEK) ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-40 bg-[#080f1d]/95 backdrop-blur-lg border-t border-slate-800 px-1.5 py-2 grid grid-cols-5 gap-1" role="tablist">
+      <button type="button" data-nav="auction" class="bottom-nav-btn py-2 px-1 rounded-2xl bg-emerald-500 text-slate-950 flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base leading-none">🎡</span>
+        <span class="text-[10px] font-black">Aukce</span>
+      </button>
+      <button type="button" data-nav="squad" class="bottom-nav-btn py-2 px-1 rounded-2xl text-slate-300 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base leading-none">📋</span>
+        <span class="text-[10px] font-extrabold">Sestava</span>
+      </button>
+      <button type="button" data-nav="match" class="bottom-nav-btn py-2 px-1 rounded-2xl text-slate-300 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base leading-none">⚡</span>
+        <span class="text-[10px] font-extrabold">Zápas</span>
+      </button>
+      <button type="button" data-nav="league" class="bottom-nav-btn py-2 px-1 rounded-2xl text-slate-300 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base leading-none">🏆</span>
+        <span class="text-[10px] font-extrabold">Liga</span>
+      </button>
+      <button type="button" data-nav="album" class="bottom-nav-btn py-2 px-1 rounded-2xl text-slate-300 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base leading-none">🃏</span>
+        <span class="text-[10px] font-extrabold">Album</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODÁL: POSEZÓNNÍ SMLOUVY & NABÍDKY ==================== -->
+    <div id="contractsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[410px] rounded-3xl bg-slate-900 border border-amber-400/40 p-4 space-y-3 max-h-[82vh] flex flex-col">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-black text-white">Přestupové okno &amp; Smlouvy</h2>
+            <p class="text-[11px] text-amber-300">Udrž své hvězdy poplatkem, nebo je výhodně prodej!</p>
+          </div>
+          <button
+            id="btnCloseContractsModal"
+            type="button"
+            class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="contractsOffersList" class="space-y-2 overflow-y-auto no-scrollbar pr-0.5 text-xs">
+          <div class="text-slate-400 text-center py-6">Žádné aktivní přestupové nabídky. Objeví se po konci sezóny.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vlastní notifikační toast -->
+    <div id="toastBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white border border-emerald-400/60 shadow-2xl text-xs font-extrabold max-w-[90%] text-center">
+      Zpráva
+    </div>
+  </div>
+
+  <script>
+    /**
+     * FIFA Draft & Liga – Pelcík vs. David (Panini World Cup 2026 Edition)
+     * - Vizuální Panini 2026 samolepky s portréty a národními dresy pro každého hráče
+     * - David vystupuje jako připojený online hráč (David • Online)
+     * - Web Audio API zvukové efekty (kolo štěstí, žetony, gól, píšťalka)
+     * - Kolo štěstí + aukce s žetony (+100 až +5 000)
+     * - 11členná sestava, formace, střídání
+     * - Betano Live Match Tracker, liga 5 týmů, posezónní smlouvy a album karet
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ZVUKOVÉ EFEKTY (WEB AUDIO API - BEZ EXTERNÍCH SOUBORŮ)
+      // =========================================================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'chip') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(760, now);
+            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.08);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'spin') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.25);
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+            osc.start(now);
+            osc.stop(now + 0.27);
+          } else if (type === 'win') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+            osc.frequency.setValueAtTime(783.99, now + 0.18);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            osc.start(now);
+            osc.stop(now + 0.34);
+          } else if (type === 'goal') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.35);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          }
+        } catch (e) {
+          // Ignorujeme případné omezení prohlížeče
+        }
+      }
+
+      // =========================================================================
+      // 2. DATABÁZE PANINI WORLD CUP 2026 HRÁČŮ + VIZUÁLNÍ PORTRÉTY A DRESY
+      // =========================================================================
+      const NATION_KITS = {
+        'Argentina': { primary: '#75aadb', secondary: '#ffffff', stripe: true, numA: '#1d4ed8', numB: '#eab308', code: 'ARG' },
+        'Portugalsko': { primary: '#991b1b', secondary: '#15803d', stripe: false, numA: '#15803d', numB: '#dc2626', code: 'POR' },
+        'Španělsko': { primary: '#dc2626', secondary: '#facc15', stripe: false, numA: '#b91c1c', numB: '#eab308', code: 'ESP' },
+        'Česko': { primary: '#dc2626', secondary: '#1d4ed8', stripe: false, numA: '#1d4ed8', numB: '#dc2626', code: 'CZE' },
+        'Anglie': { primary: '#f8fafc', secondary: '#1e3a8a', stripe: false, numA: '#1e3a8a', numB: '#dc2626', code: 'ENG' },
+        'Norsko': { primary: '#dc2626', secondary: '#1e3a8a', stripe: false, numA: '#dc2626', numB: '#1e3a8a', code: 'NOR' },
+        'Brazílie': { primary: '#facc15', secondary: '#15803d', stripe: false, numA: '#15803d', numB: '#2563eb', code: 'BRA' },
+        'Belgie': { primary: '#b91c1c', secondary: '#facc15', stripe: false, numA: '#111827', numB: '#eab308', code: 'BEL' },
+        'Francie': { primary: '#1e3a8a', secondary: '#ef4444', stripe: false, numA: '#1d4ed8', numB: '#dc2626', code: 'FRA' },
+        'Nizozemsko': { primary: '#f97316', secondary: '#1e3a8a', stripe: false, numA: '#ea580c', numB: '#1d4ed8', code: 'NED' },
+        'Německo': { primary: '#0f766e', secondary: '#facc15', stripe: false, numA: '#111827', numB: '#dc2626', code: 'GER' },
+        'Jižní Korea': { primary: '#f472b6', secondary: '#1e293b', stripe: false, numA: '#db2777', numB: '#2563eb', code: 'KOR' },
+        'Maroko': { primary: '#b91c1c', secondary: '#15803d', stripe: false, numA: '#b91c1c', numB: '#15803d', code: 'MAR' },
+        'USA': { primary: '#f8fafc', secondary: '#1d4ed8', stripe: false, numA: '#1d4ed8', numB: '#dc2626', code: 'USA' },
+        'Kanada': { primary: '#dc2626', secondary: '#ffffff', stripe: false, numA: '#b91c1c', numB: '#111827', code: 'CAN' },
+        'Kolumbie': { primary: '#facc15', secondary: '#1e3a8a', stripe: false, numA: '#eab308', numB: '#dc2626', code: 'COL' },
+        'Japonsko': { primary: '#1e293b', secondary: '#38bdf8', stripe: false, numA: '#0f172a', numB: '#0284c7', code: 'JPN' },
+        'Uruguay': { primary: '#7dd3fc', secondary: '#1e293b', stripe: false, numA: '#0284c7', numB: '#facc15', code: 'URU' },
+        'Pobřeží slonoviny': { primary: '#f97316', secondary: '#15803d', stripe: false, numA: '#ea580c', numB: '#15803d', code: 'CIV' },
+        'Ghana': { primary: '#f8fafc', secondary: '#facc15', stripe: false, numA: '#dc2626', numB: '#15803d', code: 'GHA' },
+        'Švýcarsko': { primary: '#dc2626', secondary: '#ffffff', stripe: false, numA: '#dc2626', numB: '#991b1b', code: 'SUI' },
+        'Paraguay': { primary: '#dc2626', secondary: '#ffffff', stripe: true, numA: '#dc2626', numB: '#1d4ed8', code: 'PAR' },
+        'Ekvádor': { primary: '#facc15', secondary: '#1d4ed8', stripe: false, numA: '#eab308', numB: '#1d4ed8', code: 'ECU' },
+        'Švédsko': { primary: '#facc15', secondary: '#2563eb', stripe: false, numA: '#eab308', numB: '#2563eb', code: 'SWE' },
+        'Saúdská Arábie': { primary: '#14532d', secondary: '#f8fafc', stripe: false, numA: '#15803d', numB: '#0f172a', code: 'KSA' },
+        'JAR': { primary: '#facc15', secondary: '#15803d', stripe: false, numA: '#15803d', numB: '#eab308', code: 'RSA' },
+        'Austrálie': { primary: '#facc15', secondary: '#15803d', stripe: false, numA: '#15803d', numB: '#eab308', code: 'AUS' },
+        'Alžírsko': { primary: '#15803d', secondary: '#ffffff', stripe: false, numA: '#15803d', numB: '#dc2626', code: 'ALG' },
+        'Írán': { primary: '#f8fafc', secondary: '#dc2626', stripe: false, numA: '#15803d', numB: '#dc2626', code: 'IRN' }
+      };
+
+      const PANINI_DATABASE = [
+        { id: 'p-messi', name: 'Lionel Messi', pos: 'ATT', ovr: 90, nation: 'Argentina', flag: '🇦🇷', club: 'Inter Miami CF', bio: '24-6-1987 | 1,70 m | 72 kg', recForm: '4-3-3 / 4-2-3-1', pac: 84, sho: 91, pas: 93, def: 36, skin: '#e6b89c', hair: '#3b2416', hairStyle: 'short', beard: true },
+        { id: 'p-ronaldo', name: 'Cristiano Ronaldo', pos: 'ATT', ovr: 89, nation: 'Portugalsko', flag: '🇵🇹', club: 'Al-Nassr FC', bio: '5-2-1985 | 1,87 m | 83 kg', recForm: '4-3-3 / 4-4-2', pac: 83, sho: 92, pas: 81, def: 35, skin: '#dfa987', hair: '#1e1b18', hairStyle: 'fade', beard: false },
+        { id: 'p-yamal', name: 'Lamine Yamal', pos: 'ATT', ovr: 89, nation: 'Španělsko', flag: '🇪🇸', club: 'FC Barcelona', bio: '13-7-2007 | 1,79 m | 72 kg', recForm: '4-3-3', pac: 91, sho: 84, pas: 88, def: 34, skin: '#c48d69', hair: '#eab308', hairStyle: 'curly', beard: false },
+        { id: 'p-bellingham', name: 'Jude Bellingham', pos: 'MID', ovr: 90, nation: 'Anglie', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', club: 'Real Madrid CF', bio: '29-6-2003 | 1,86 m | 75 kg', recForm: '4-2-3-1 / 4-3-3', pac: 84, sho: 88, pas: 87, def: 79, skin: '#b97e58', hair: '#18181b', hairStyle: 'fade', beard: true },
+        { id: 'p-haaland', name: 'Erling Haaland', pos: 'ATT', ovr: 91, nation: 'Norsko', flag: '🇳🇴', club: 'Manchester City', bio: '21-7-2000 | 1,95 m | 88 kg', recForm: '4-3-3 / 4-4-2', pac: 90, sho: 94, pas: 72, def: 45, skin: '#f5d0b5', hair: '#fde047', hairStyle: 'ponytail', beard: false },
+        { id: 'p-vinicius', name: 'Vinícius Júnior', pos: 'ATT', ovr: 90, nation: 'Brazílie', flag: '🇧🇷', club: 'Real Madrid CF', bio: '12-7-2000 | 1,76 m | 73 kg', recForm: '4-3-3', pac: 95, sho: 86, pas: 83, def: 32, skin: '#78482c', hair: '#111827', hairStyle: 'highfade', beard: false },
+        { id: 'p-kdb', name: 'Kevin De Bruyne', pos: 'MID', ovr: 89, nation: 'Belgie', flag: '🇧🇪', club: 'SSC Napoli', bio: '28-6-1991 | 1,81 m | 68 kg', recForm: '4-2-3-1 / 3-5-2', pac: 74, sho: 87, pas: 94, def: 65, skin: '#f3cbb2', hair: '#d97706', hairStyle: 'short', beard: true },
+        { id: 'p-rodri', name: 'Rodri', pos: 'MID', ovr: 91, nation: 'Španělsko', flag: '🇪🇸', club: 'Manchester City', bio: '22-6-1996 | 1,91 m | 82 kg', recForm: '4-3-3 / 4-2-3-1', pac: 71, sho: 81, pas: 88, def: 89, skin: '#e8bea4', hair: '#292524', hairStyle: 'short', beard: true },
+        { id: 'p-mbappe', name: 'Kylian Mbappé', pos: 'ATT', ovr: 91, nation: 'Francie', flag: '🇫🇷', club: 'Real Madrid CF', bio: '20-12-1998 | 1,78 m | 75 kg', recForm: '4-3-3 / 4-4-2', pac: 97, sho: 91, pas: 82, def: 36, skin: '#9c6342', hair: '#18181b', hairStyle: 'buzz', beard: true },
+        { id: 'p-kane', name: 'Harry Kane', pos: 'ATT', ovr: 90, nation: 'Anglie', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', club: 'Bayern Mnichov', bio: '28-7-1993 | 1,88 m | 86 kg', recForm: '4-2-3-1 / 4-3-3', pac: 75, sho: 93, pas: 85, def: 49, skin: '#f1c7ad', hair: '#78350f', hairStyle: 'short', beard: true },
+        { id: 'p-vandijk', name: 'Virgil van Dijk', pos: 'DEF', ovr: 89, nation: 'Nizozemsko', flag: '🇳🇱', club: 'Liverpool FC', bio: '8-7-1991 | 1,95 m | 92 kg', recForm: '4-3-3 / 5-3-2', pac: 79, sho: 62, pas: 74, def: 90, skin: '#b87a56', hair: '#18181b', hairStyle: 'ponytail', beard: true },
+        { id: 'p-bernardo', name: 'Bernardo Silva', pos: 'MID', ovr: 88, nation: 'Portugalsko', flag: '🇵🇹', club: 'Manchester City', bio: '10-8-1994 | 1,73 m | 64 kg', recForm: '4-3-3', pac: 78, sho: 80, pas: 89, def: 71, skin: '#e4b79b', hair: '#292524', hairStyle: 'short', beard: true },
+        { id: 'p-pedri', name: 'Pedri', pos: 'MID', ovr: 88, nation: 'Španělsko', flag: '🇪🇸', club: 'FC Barcelona', bio: '25-11-2002 | 1,74 m | 60 kg', recForm: '4-3-3 / 4-2-3-1', pac: 80, sho: 76, pas: 89, def: 72, skin: '#e8bea4', hair: '#27272a', hairStyle: 'short', beard: false },
+        { id: 'p-nico', name: 'Nico Williams', pos: 'ATT', ovr: 86, nation: 'Španělsko', flag: '🇪🇸', club: 'Athletic Club', bio: '12-7-2002 | 1,81 m | 67 kg', recForm: '4-3-3', pac: 94, sho: 80, pas: 81, def: 38, skin: '#6b3e26', hair: '#eab308', hairStyle: 'dreads', beard: false },
+        { id: 'p-olmo', name: 'Dani Olmo', pos: 'MID', ovr: 86, nation: 'Španělsko', flag: '🇪🇸', club: 'FC Barcelona', bio: '7-5-1998 | 1,79 m | 72 kg', recForm: '4-2-3-1', pac: 81, sho: 83, pas: 86, def: 58, skin: '#ecc3aa', hair: '#451a03', hairStyle: 'fade', beard: false },
+        { id: 'p-alvarez', name: 'Julián Álvarez', pos: 'ATT', ovr: 87, nation: 'Argentina', flag: '🇦🇷', club: 'Atlético Madrid', bio: '31-1-2000 | 1,70 m | 71 kg', recForm: '4-4-2 / 4-3-3', pac: 86, sho: 86, pas: 82, def: 56, skin: '#e8bea4', hair: '#292524', hairStyle: 'short', beard: false },
+        { id: 'p-lautaro', name: 'Lautaro Martínez', pos: 'ATT', ovr: 88, nation: 'Argentina', flag: '🇦🇷', club: 'Inter Milán', bio: '22-8-1997 | 1,74 m | 72 kg', recForm: '3-5-2 / 4-4-2', pac: 84, sho: 89, pas: 77, def: 52, skin: '#dfa987', hair: '#18181b', hairStyle: 'fade', beard: true },
+        { id: 'p-emimartinez', name: 'Emiliano Martínez', pos: 'GK', ovr: 87, nation: 'Argentina', flag: '🇦🇷', club: 'Aston Villa', bio: '2-9-1992 | 1,95 m | 88 kg', recForm: 'Všechny formace', pac: 86, sho: 85, pas: 84, def: 88, skin: '#dfa987', hair: '#292524', hairStyle: 'fade', beard: false },
+        { id: 'p-unaisimon', name: 'Unai Simón', pos: 'GK', ovr: 86, nation: 'Španělsko', flag: '🇪🇸', club: 'Athletic Club', bio: '11-6-1997 | 1,90 m | 88 kg', recForm: 'Všechny formace', pac: 85, sho: 84, pas: 81, def: 86, skin: '#e8bea4', hair: '#3b2416', hairStyle: 'short', beard: true },
+        { id: 'p-diogocosta', name: 'Diogo Costa', pos: 'GK', ovr: 86, nation: 'Portugalsko', flag: '🇵🇹', club: 'FC Porto', bio: '19-9-1999 | 1,86 m | 82 kg', recForm: 'Všechny formace', pac: 86, sho: 84, pas: 85, def: 86, skin: '#e4b79b', hair: '#292524', hairStyle: 'short', beard: true },
+        { id: 'p-neuer', name: 'Manuel Neuer', pos: 'GK', ovr: 87, nation: 'Německo', flag: '🇩🇪', club: 'Bayern Mnichov', bio: '27-3-1986 | 1,93 m | 93 kg', recForm: 'Všechny formace', pac: 85, sho: 86, pas: 90, def: 87, skin: '#f3cbb2', hair: '#78350f', hairStyle: 'short', beard: false },
+        { id: 'p-neymar', name: 'Neymar Jr', pos: 'ATT', ovr: 87, nation: 'Brazílie', flag: '🇧🇷', club: 'Santos FC', bio: '5-2-1992 | 1,75 m | 68 kg', recForm: '4-2-3-1 / 4-3-3', pac: 85, sho: 84, pas: 88, def: 35, skin: '#c48d69', hair: '#18181b', hairStyle: 'fade', beard: true },
+        { id: 'p-son', name: 'Heung-min Son', pos: 'ATT', ovr: 87, nation: 'Jižní Korea', flag: '🇰🇷', club: 'Tottenham', bio: '8-7-1992 | 1,83 m | 78 kg', recForm: '4-3-3 / 4-4-2', pac: 88, sho: 89, pas: 82, def: 42, skin: '#ecc6ad', hair: '#18181b', hairStyle: 'short', beard: false },
+        { id: 'p-hakimi', name: 'Achraf Hakimi', pos: 'DEF', ovr: 87, nation: 'Maroko', flag: '🇲🇦', club: 'Paris Saint-Germain', bio: '4-11-1998 | 1,81 m | 73 kg', recForm: '4-3-3 / 3-5-2', pac: 94, sho: 78, pas: 82, def: 81, skin: '#c99370', hair: '#18181b', hairStyle: 'fade', beard: true },
+        { id: 'p-vitinha', name: 'Vitinha', pos: 'MID', ovr: 87, nation: 'Portugalsko', flag: '🇵🇹', club: 'Paris Saint-Germain', bio: '13-2-2000 | 1,72 m | 64 kg', recForm: '4-3-3', pac: 80, sho: 79, pas: 88, def: 76, skin: '#e8bea4', hair: '#292524', hairStyle: 'curly', beard: true },
+        { id: 'p-bruno', name: 'Bruno Fernandes', pos: 'MID', ovr: 88, nation: 'Portugalsko', flag: '🇵🇹', club: 'Manchester United', bio: '8-9-1994 | 1,79 m | 69 kg', recForm: '4-2-3-1', pac: 76, sho: 86, pas: 90, def: 69, skin: '#e4b79b', hair: '#292524', hairStyle: 'short', beard: true },
+        { id: 'p-rubendias', name: 'Rúben Dias', pos: 'DEF', ovr: 88, nation: 'Portugalsko', flag: '🇵🇹', club: 'Manchester City', bio: '14-5-1997 | 1,87 m | 82 kg', recForm: '4-3-3 / 5-3-2', pac: 70, sho: 45, pas: 72, def: 89, skin: '#e4b79b', hair: '#292524', hairStyle: 'short', beard: true },
+        { id: 'p-xavisimons', name: 'Xavi Simons', pos: 'MID', ovr: 85, nation: 'Nizozemsko', flag: '🇳🇱', club: 'RB Leipzig', bio: '21-4-2003 | 1,79 m | 67 kg', recForm: '4-2-3-1', pac: 87, sho: 81, pas: 84, def: 58, skin: '#cf9b78', hair: '#292524', hairStyle: 'dreads', beard: false },
+        { id: 'p-pulisic', name: 'Christian Pulisic', pos: 'ATT', ovr: 84, nation: 'USA', flag: '🇺🇸', club: 'AC Milán', bio: '18-9-1998 | 1,78 m | 73 kg', recForm: '4-3-3 / 4-2-3-1', pac: 88, sho: 81, pas: 80, def: 42, skin: '#ecc3aa', hair: '#451a03', hairStyle: 'short', beard: true },
+        { id: 'p-davies', name: 'Alphonso Davies', pos: 'DEF', ovr: 85, nation: 'Kanada', flag: '🇨🇦', club: 'Bayern Mnichov', bio: '2-11-2000 | 1,83 m | 75 kg', recForm: '4-3-3 / 5-3-2', pac: 96, sho: 72, pas: 79, def: 80, skin: '#6b3e26', hair: '#111827', hairStyle: 'highfade', beard: false },
+        { id: 'p-luisdiaz', name: 'Luis Díaz', pos: 'ATT', ovr: 85, nation: 'Kolumbie', flag: '🇨🇴', club: 'Bayern Mnichov', bio: '13-1-1997 | 1,80 m | 73 kg', recForm: '4-3-3', pac: 91, sho: 82, pas: 79, def: 43, skin: '#c48d69', hair: '#18181b', hairStyle: 'curly', beard: true },
+        { id: 'p-llorente', name: 'Marcos Llorente', pos: 'MID', ovr: 84, nation: 'Španělsko', flag: '🇪🇸', club: 'Atlético Madrid', bio: '30-1-1995 | 1,84 m | 74 kg', recForm: '3-5-2 / 4-4-2', pac: 89, sho: 79, pas: 81, def: 80, skin: '#ecc3aa', hair: '#ca8a04', hairStyle: 'curly', beard: false },
+        { id: 'p-endo', name: 'Wataru Endo', pos: 'MID', ovr: 83, nation: 'Japonsko', flag: '🇯🇵', club: 'Liverpool FC', bio: '9-2-1993 | 1,78 m | 76 kg', recForm: '4-2-3-1', pac: 68, sho: 68, pas: 77, def: 84, skin: '#ecc6ad', hair: '#18181b', hairStyle: 'short', beard: false },
+        { id: 'p-trossard', name: 'Leandro Trossard', pos: 'ATT', ovr: 84, nation: 'Belgie', flag: '🇧🇪', club: 'Arsenal FC', bio: '4-12-1994 | 1,72 m | 61 kg', recForm: '4-3-3', pac: 83, sho: 83, pas: 82, def: 44, skin: '#f3cbb2', hair: '#451a03', hairStyle: 'short', beard: false },
+        { id: 'p-ugarte', name: 'Manuel Ugarte', pos: 'MID', ovr: 83, nation: 'Uruguay', flag: '🇺🇾', club: 'Manchester United', bio: '11-4-2001 | 1,82 m | 77 kg', recForm: '4-2-3-1', pac: 75, sho: 64, pas: 76, def: 84, skin: '#e8bea4', hair: '#292524', hairStyle: 'short', beard: false },
+        { id: 'p-wahi', name: 'Elye Wahi', pos: 'ATT', ovr: 81, nation: 'Pobřeží slonoviny', flag: '🇨🇮', club: 'OGC Nice', bio: '2-1-2003 | 1,84 m | 74 kg', recForm: '4-3-3 / 4-4-2', pac: 86, sho: 80, pas: 71, def: 32, skin: '#6b3e26', hair: '#111827', hairStyle: 'dreads', beard: true },
+
+        // Češi a dostupnější hráči z fotek
+        { id: 'p-schick', name: 'Patrik Schick', pos: 'ATT', ovr: 83, nation: 'Česko', flag: '🇨🇿', club: 'Bayer Leverkusen', bio: '24-1-1996 | 1,91 m | 87 kg', recForm: '4-2-3-1 / 3-5-2', pac: 77, sho: 85, pas: 74, def: 38, skin: '#f1c7ad', hair: '#451a03', hairStyle: 'short', beard: false },
+        { id: 'p-soucek', name: 'Tomáš Souček', pos: 'MID', ovr: 82, nation: 'Česko', flag: '🇨🇿', club: 'West Ham United', bio: '27-2-1995 | 1,92 m | 86 kg', recForm: '4-2-3-1 / 4-4-2', pac: 66, sho: 79, pas: 77, def: 82, skin: '#f1c7ad', hair: '#a16207', hairStyle: 'short', beard: true },
+        { id: 'p-sulc', name: 'Pavel Šulc', pos: 'MID', ovr: 79, nation: 'Česko', flag: '🇨🇿', club: 'Olympique Lyon', bio: '29-12-2000 | 1,77 m | 76 kg', recForm: '4-2-3-1', pac: 81, sho: 77, pas: 78, def: 59, skin: '#f3cbb2', hair: '#ca8a04', hairStyle: 'short', beard: true },
+        { id: 'p-provod', name: 'Lukáš Provod', pos: 'MID', ovr: 78, nation: 'Česko', flag: '🇨🇿', club: 'SK Slavia Praha', bio: '23-10-1996 | 1,89 m | 83 kg', recForm: '3-5-2 / 4-3-3', pac: 79, sho: 75, pas: 78, def: 68, skin: '#f1c7ad', hair: '#78350f', hairStyle: 'short', beard: false },
+        { id: 'p-krejci', name: 'Ladislav Krejčí', pos: 'DEF', ovr: 79, nation: 'Česko', flag: '🇨🇿', club: 'Wolverhampton', bio: '20-4-1999 | 1,91 m | 87 kg', recForm: '5-3-2 / 3-5-2', pac: 73, sho: 71, pas: 73, def: 80, skin: '#f1c7ad', hair: '#292524', hairStyle: 'curly', beard: false },
+        { id: 'p-coufal', name: 'Vladimír Coufal', pos: 'DEF', ovr: 78, nation: 'Česko', flag: '🇨🇿', club: 'TSG Hoffenheim', bio: '22-8-1992 | 1,74 m | 76 kg', recForm: '4-4-2 / 4-3-3', pac: 76, sho: 62, pas: 76, def: 77, skin: '#f1c7ad', hair: '#78350f', hairStyle: 'short', beard: true },
+        { id: 'p-stanek', name: 'Jindřich Staněk', pos: 'GK', ovr: 78, nation: 'Česko', flag: '🇨🇿', club: 'SK Slavia Praha', bio: '27-4-1996 | 1,92 m | 93 kg', recForm: 'Všechny formace', pac: 78, sho: 76, pas: 72, def: 79, skin: '#f3cbb2', hair: '#a16207', hairStyle: 'short', beard: true },
+        { id: 'p-kovar', name: 'Matěj Kovář', pos: 'GK', ovr: 77, nation: 'Česko', flag: '🇨🇿', club: 'PSV Eindhoven', bio: '17-5-2000 | 1,96 m | 88 kg', recForm: 'Všechny formace', pac: 77, sho: 75, pas: 78, def: 76, skin: '#f1c7ad', hair: '#3b2416', hairStyle: 'short', beard: false },
+        { id: 'p-cerny', name: 'Václav Černý', pos: 'ATT', ovr: 78, nation: 'Česko', flag: '🇨🇿', club: 'Beşiktaş JK', bio: '17-10-1997 | 1,82 m | 63 kg', recForm: '4-3-3', pac: 84, sho: 77, pas: 75, def: 38, skin: '#f1c7ad', hair: '#78350f', hairStyle: 'buzz', beard: true },
+        { id: 'p-hlozek', name: 'Adam Hložek', pos: 'ATT', ovr: 78, nation: 'Česko', flag: '🇨🇿', club: 'TSG Hoffenheim', bio: '25-7-2002 | 1,88 m | 84 kg', recForm: '4-4-2 / 4-2-3-1', pac: 80, sho: 79, pas: 74, def: 44, skin: '#f1c7ad', hair: '#451a03', hairStyle: 'short', beard: false },
+        { id: 'p-chory', name: 'Tomáš Chorý', pos: 'ATT', ovr: 76, nation: 'Česko', flag: '🇨🇿', club: 'SK Slavia Praha', bio: '26-1-1995 | 1,99 m | 102 kg', recForm: '4-4-2 / 3-5-2', pac: 64, sho: 78, pas: 66, def: 45, skin: '#f1c7ad', hair: '#451a03', hairStyle: 'short', beard: true },
+        { id: 'p-doudera', name: 'David Douděra', pos: 'DEF', ovr: 76, nation: 'Česko', flag: '🇨🇿', club: 'SK Slavia Praha', bio: '31-5-1998 | 1,75 m | 68 kg', recForm: '3-5-2 / 5-3-2', pac: 84, sho: 68, pas: 72, def: 73, skin: '#f1c7ad', hair: '#451a03', hairStyle: 'short', beard: false },
+        { id: 'p-cerv', name: 'Lukáš Červ', pos: 'MID', ovr: 76, nation: 'Česko', flag: '🇨🇿', club: 'FC Viktoria Plzeň', bio: '10-4-2001 | 1,82 m | 76 kg', recForm: '4-3-3 / 4-2-3-1', pac: 77, sho: 70, pas: 75, def: 74, skin: '#f3cbb2', hair: '#a16207', hairStyle: 'short', beard: false },
+        { id: 'p-adu', name: 'Prince Adu', pos: 'ATT', ovr: 75, nation: 'Ghana', flag: '🇬🇭', club: 'FC Viktoria Plzeň', bio: '23-9-2003 | 1,75 m | 74 kg', recForm: '4-3-3 / 4-4-2', pac: 83, sho: 74, pas: 68, def: 33, skin: '#6b3e26', hair: '#111827', hairStyle: 'dreads', beard: false },
+        { id: 'p-vydra', name: 'Matěj Vydra', pos: 'ATT', ovr: 74, nation: 'Česko', flag: '🇨🇿', club: 'FC Viktoria Plzeň', bio: '1-5-1992 | 1,80 m | 74 kg', recForm: '4-4-2', pac: 79, sho: 74, pas: 69, def: 36, skin: '#f1c7ad', hair: '#451a03', hairStyle: 'short', beard: true },
+        { id: 'p-zakaria', name: 'Denis Zakaria', pos: 'MID', ovr: 81, nation: 'Švýcarsko', flag: '🇨🇭', club: 'AS Monaco', bio: '20-11-1996 | 1,91 m | 80 kg', recForm: '4-2-3-1 / 5-3-2', pac: 80, sho: 71, pas: 76, def: 81, skin: '#78482c', hair: '#111827', hairStyle: 'buzz', beard: true },
+        { id: 'p-almiron', name: 'Miguel Almirón', pos: 'MID', ovr: 80, nation: 'Paraguay', flag: '🇵🇾', club: 'Atlanta United', bio: '10-2-1994 | 1,74 m | 70 kg', recForm: '4-3-3', pac: 86, sho: 76, pas: 78, def: 58, skin: '#dfa987', hair: '#18181b', hairStyle: 'short', beard: false },
+        { id: 'p-caicedo', name: 'Moisés Caicedo', pos: 'MID', ovr: 84, nation: 'Ekvádor', flag: '🇪🇨', club: 'Chelsea FC', bio: '2-11-2001 | 1,78 m | 73 kg', recForm: '4-2-3-1 / 4-3-3', pac: 78, sho: 69, pas: 80, def: 84, skin: '#78482c', hair: '#111827', hairStyle: 'highfade', beard: false },
+        { id: 'p-mckennie', name: 'Weston McKennie', pos: 'MID', ovr: 80, nation: 'USA', flag: '🇺🇸', club: 'Juventus FC', bio: '28-8-1998 | 1,85 m | 84 kg', recForm: '3-5-2 / 4-4-2', pac: 77, sho: 75, pas: 78, def: 78, skin: '#9c6342', hair: '#18181b', hairStyle: 'curly', beard: true },
+        { id: 'p-robinson', name: 'Antonee Robinson', pos: 'DEF', ovr: 81, nation: 'USA', flag: '🇺🇸', club: 'Fulham FC', bio: '8-8-1997 | 1,83 m | 70 kg', recForm: '4-3-3 / 5-3-2', pac: 88, sho: 61, pas: 75, def: 78, skin: '#b97e58', hair: '#18181b', hairStyle: 'fade', beard: false },
+        { id: 'p-balogun', name: 'Folarin Balogun', pos: 'ATT', ovr: 79, nation: 'USA', flag: '🇺🇸', club: 'AS Monaco', bio: '3-7-2001 | 1,78 m | 66 kg', recForm: '4-3-3 / 4-4-2', pac: 84, sho: 79, pas: 69, def: 31, skin: '#78482c', hair: '#111827', hairStyle: 'fade', beard: false },
+        { id: 'p-nygren', name: 'Benjamin Nygren', pos: 'ATT', ovr: 74, nation: 'Švédsko', flag: '🇸🇪', club: 'Celtic FC', bio: '8-7-2001 | 1,83 m | 73 kg', recForm: '4-3-3', pac: 76, sho: 74, pas: 72, def: 40, skin: '#f3cbb2', hair: '#ca8a04', hairStyle: 'short', beard: false },
+        { id: 'p-majrashi', name: 'Ali Majrashi', pos: 'DEF', ovr: 72, nation: 'Saúdská Arábie', flag: '🇸🇦', club: 'Al-Ahli Saudi', bio: '1-10-1999 | 1,69 m | 64 kg', recForm: '4-4-2', pac: 78, sho: 54, pas: 67, def: 71, skin: '#c99370', hair: '#18181b', hairStyle: 'fade', beard: true },
+        { id: 'p-mofokeng', name: 'Relebohile Mofokeng', pos: 'ATT', ovr: 73, nation: 'JAR', flag: '🇿🇦', club: 'Orlando Pirates', bio: '23-10-2004 | 1,70 m | 58 kg', recForm: '4-3-3', pac: 82, sho: 70, pas: 71, def: 34, skin: '#6b3e26', hair: '#111827', hairStyle: 'buzz', beard: false },
+        { id: 'p-hrustic', name: 'Ajdin Hrustic', pos: 'MID', ovr: 74, nation: 'Austrálie', flag: '🇦🇺', club: 'Heracles Almelo', bio: '5-7-1996 | 1,83 m | 76 kg', recForm: '4-2-3-1', pac: 72, sho: 72, pas: 76, def: 58, skin: '#ecc3aa', hair: '#451a03', hairStyle: 'short', beard: true },
+        { id: 'p-ghedjemis', name: 'Farès Ghedjemis', pos: 'ATT', ovr: 73, nation: 'Alžírsko', flag: '🇩🇿', club: 'Frosinone Calcio', bio: '6-9-2002 | 1,83 m | 78 kg', recForm: '4-3-3', pac: 81, sho: 71, pas: 68, def: 33, skin: '#c99370', hair: '#18181b', hairStyle: 'fade', beard: true },
+        { id: 'p-alipour', name: 'Ali Alipour', pos: 'ATT', ovr: 74, nation: 'Írán', flag: '🇮🇷', club: 'Persepolis FC', bio: '11-11-1995 | 1,81 m | 80 kg', recForm: '4-4-2', pac: 77, sho: 74, pas: 67, def: 35, skin: '#dfa987', hair: '#18181b', hairStyle: 'short', beard: true },
+        { id: 'p-oppong', name: 'Kojo Peprah Oppong', pos: 'DEF', ovr: 72, nation: 'Ghana', flag: '🇬🇭', club: 'OGC Nice', bio: '4-6-2004 | 1,85 m | 75 kg', recForm: '4-4-2 / 5-3-2', pac: 74, sho: 46, pas: 64, def: 73, skin: '#6b3e26', hair: '#111827', hairStyle: 'buzz', beard: false },
+        { id: 'p-talbi', name: 'Chemsdine Talbi', pos: 'ATT', ovr: 74, nation: 'Maroko', flag: '🇲🇦', club: 'Sunderland AFC', bio: '9-5-2005 | 1,75 m | 65 kg', recForm: '4-3-3', pac: 82, sho: 71, pas: 70, def: 35, skin: '#c99370', hair: '#18181b', hairStyle: 'curly', beard: false }
+      ];
+
+      // =========================================================================
+      // 3. GENERÁTOR DETAILNÍHO PORTRÉTU A DRESU PRO PANINI 2026 SAMOLEPKU
+      // =========================================================================
+      function buildPlayerPortraitSvg(card, compact) {
+        const kit = NATION_KITS[card.nation] || { primary: '#10b981', secondary: '#ffffff', stripe: false, numA: '#0f766e', numB: '#0284c7', code: 'FIFA' };
+        const skin = card.skin || '#e8bea4';
+        const hair = card.hair || '#292524';
+        const style = card.hairStyle || 'short';
+        const hasBeard = Boolean(card.beard);
+
+        let hairMarkup = '';
+        if (style === 'curly') {
+          hairMarkup = `
+            <circle cx="42" cy="24" r="7" fill="${hair}" />
+            <circle cx="50" cy="21" r="8" fill="${hair}" />
+            <circle cx="58" cy="24" r="7" fill="${hair}" />
+            <circle cx="38" cy="30" r="5" fill="${hair}" />
+            <circle cx="62" cy="30" r="5" fill="${hair}" />
+          `;
+        } else if (style === 'dreads') {
+          hairMarkup = `
+            <path d="M35 34 Q36 18 50 18 Q64 18 65 34 L67 45 L62 44 L61 32 Q50 28 39 32 L38 44 L33 45 Z" fill="${hair}" />
+          `;
+        } else if (style === 'highfade') {
+          hairMarkup = `
+            <rect x="37" y="16" width="26" height="12" rx="5" fill="${hair}" />
+          `;
+        } else if (style === 'ponytail') {
+          hairMarkup = `
+            <circle cx="50" cy="16" r="6" fill="${hair}" />
+            <path d="M37 33 Q38 20 50 20 Q62 20 63 33 Q50 27 37 33 Z" fill="${hair}" />
+          `;
+        } else if (style === 'buzz') {
+          hairMarkup = `
+            <path d="M37 34 Q38 21 50 21 Q62 21 63 34 Q50 29 37 34 Z" fill="${hair}" opacity="0.65" />
+          `;
+        } else {
+          hairMarkup = `
+            <path d="M36 35 Q36 19 50 19 Q64 19 64 35 Q56 27 50 28 Q44 27 36 35 Z" fill="${hair}" />
+          `;
+        }
+
+        const stripeMarkup = kit.stripe
+          ? `<rect x="34" y="65" width="7" height="35" fill="${kit.secondary}" opacity="0.85" />
+             <rect x="47" y="65" width="6" height="35" fill="${kit.secondary}" opacity="0.85" />
+             <rect x="59" y="65" width="7" height="35" fill="${kit.secondary}" opacity="0.85" />`
+          : '';
+
+        const beardMarkup = hasBeard
+          ? `<path d="M39 45 Q40 56 50 56 Q60 56 61 45 Q57 51 50 51 Q43 51 39 45 Z" fill="${hair}" opacity="0.72" />`
+          : '';
+
+        return `
+          <svg viewBox="0 0 100 100" class="${compact ? 'w-11 h-11' : 'w-24 h-24'} shrink-0 select-none">
+            <!-- Stín postavy -->
+            <ellipse cx="50" cy="96" rx="34" ry="5" fill="rgba(0,0,0,0.22)" />
+            <!-- Dres a ramena -->
+            <path d="M18 98 C20 73, 32 66, 50 66 C68 66, 80 73, 82 98 Z" fill="${kit.primary}" stroke="rgba(0,0,0,0.2)" stroke-width="1.5" />
+            ${stripeMarkup}
+            <!-- Límeček dresu -->
+            <path d="M40 66 L50 75 L60 66" fill="none" stroke="${kit.secondary}" stroke-width="3" stroke-linecap="round" />
+            <!-- Znak reprezentace na hrudi -->
+            <circle cx="62" cy="80" r="4.5" fill="${kit.secondary}" stroke="rgba(0,0,0,0.3)" stroke-width="0.8" />
+            <!-- Krk -->
+            <rect x="44" y="53" width="12" height="15" rx="4" fill="${skin}" />
+            <!-- Uši -->
+            <circle cx="36" cy="40" r="3.5" fill="${skin}" />
+            <circle cx="64" cy="40" r="3.5" fill="${skin}" />
+            <!-- Obličej -->
+            <rect x="37" y="24" width="26" height="32" rx="13" fill="${skin}" />
+            <!-- Oči a obočí -->
+            <rect x="41" y="35" width="5" height="1.5" rx="0.7" fill="${hair}" />
+            <rect x="54" y="35" width="5" height="1.5" rx="0.7" fill="${hair}" />
+            <circle cx="43.5" cy="38.5" r="1.5" fill="#111827" />
+            <circle cx="56.5" cy="38.5" r="1.5" fill="#111827" />
+            <!-- Úsměv -->
+            <path d="M45 47 Q50 50.5 55 47" fill="none" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round" />
+            ${beardMarkup}
+            ${hairMarkup}
+          </svg>
+        `;
+      }
+
+      function renderPaniniStickerCardHtml(card) {
+        if (!card) {
+          return `
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-400">
+              Všechny karty z balíčku byly rozebrány!
+            </div>
+          `;
+        }
+
+        const kit = NATION_KITS[card.nation] || { numA: '#0f766e', numB: '#0284c7', code: 'FIFA' };
+        const isGold = card.ovr >= 88;
+        const isHolo = card.ovr >= 83;
+        const frameClass = isGold ? 'panini-sticker-gold' : 'panini-sticker-frame';
+        const holoClass = isHolo ? 'holo-foil' : '';
+        const freeSlotMatch = gameState.teams.pelcik.squad.some((p) => p.isFreeAgent && p.pos === card.pos);
+
+        return `
+          <div class="${frameClass} ${holoClass} rounded-[26px] p-3 text-slate-900 shadow-2xl">
+            <!-- Velký vodoznak číslice 26 v národních barvách (typický pro Panini 2026) -->
+            <div class="pointer-events-none absolute right-2 top-1 flex flex-col items-end leading-none opacity-85 select-none">
+              <span style="color:${kit.numA};" class="text-[54px] font-black tracking-tighter leading-[0.82]">2</span>
+              <span style="color:${kit.numB};" class="text-[54px] font-black tracking-tighter leading-[0.82]">6</span>
+            </div>
+
+            <!-- Horní řádek: OVR štítek + FIFA 2026 trofej + Vlajka -->
+            <div class="relative z-10 flex items-start justify-between">
+              <div class="flex items-center gap-2">
+                <div class="px-2.5 py-1.5 rounded-2xl bg-slate-950 text-white shadow-md flex flex-col items-center">
+                  <span class="text-xl font-black leading-none text-amber-300">${card.ovr}</span>
+                  <span class="text-[10px] font-black tracking-wider text-teal-300 mt-0.5">${card.pos}</span>
+                </div>
+                <div class="px-2 py-1 rounded-xl bg-white/80 backdrop-blur-xs border border-white text-[10px] font-black text-slate-900 shadow-xs">
+                  <div>FIFA WORLD CUP 26™</div>
+                  <div class="text-[9px] font-bold text-teal-800">${freeSlotMatch ? `✨ Posila do 11ky (${card.pos})` : `Karta • ${card.nation}`}</div>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center bg-white/85 px-2 py-1 rounded-xl border border-white shadow-xs">
+                <span class="text-lg leading-none">${card.flag}</span>
+                <span class="text-[9px] font-black text-slate-800 mt-0.5">${kit.code}</span>
+              </div>
+            </div>
+
+            <!-- Střed karty: Ilustrovaný portrét v národním dresu + základní cena -->
+            <div class="relative z-10 flex items-end justify-between mt-1 px-1">
+              <div class="flex items-end gap-2">
+                ${buildPlayerPortraitSvg(card, false)}
+                <div class="pb-1.5 space-y-1">
+                  <span class="inline-block px-2 py-0.5 rounded-md bg-slate-950/85 text-white text-[10px] font-extrabold">
+                    ${escapeHtml(card.recForm)}
+                  </span>
+                  <div class="grid grid-cols-4 gap-1 bg-white/85 rounded-xl px-2 py-1 border border-white text-center shadow-xs">
+                    <div><div class="text-[8px] font-bold text-slate-500">PAC</div><div class="text-[11px] font-black text-slate-900">${card.pac}</div></div>
+                    <div><div class="text-[8px] font-bold text-slate-500">SHO</div><div class="text-[11px] font-black text-slate-900">${card.sho}</div></div>
+                    <div><div class="text-[8px] font-bold text-slate-500">PAS</div><div class="text-[11px] font-black text-slate-900">${card.pas}</div></div>
+                    <div><div class="text-[8px] font-bold text-slate-500">DEF</div><div class="text-[11px] font-black text-slate-900">${card.def}</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-1.5 bg-slate-950/90 text-white px-2.5 py-1.5 rounded-xl text-right shrink-0 shadow">
+                <div class="text-[8px] uppercase text-slate-400 font-bold">Start cena</div>
+                <div class="text-xs font-black text-amber-300 tabular-nums">${getBasePrice(card.ovr).toLocaleString('cs-CZ')}</div>
+              </div>
+            </div>
+
+            <!-- Spodní originální Panini jmenovka a klubový pruh -->
+            <div class="relative z-10 rounded-2xl overflow-hidden shadow-md border border-slate-900/20">
+              <div class="bg-[#0f293a] text-white px-3 py-1.5 flex items-center justify-between">
+                <div class="min-w-0">
+                  <div class="text-sm font-black uppercase tracking-wide truncate">${escapeHtml(card.name)}</div>
+                  <div class="text-[9px] text-teal-200 font-semibold truncate">${escapeHtml(card.bio || card.nation)}</div>
+                </div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0">PANINI</span>
+              </div>
+              <div class="bg-[#991b1b] text-white px-3 py-1 flex items-center justify-between text-[10px] font-extrabold">
+                <span class="truncate uppercase">${escapeHtml(card.club)}</span>
+                <span class="text-amber-200 shrink-0">${escapeHtml(card.nation)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 4. FORMACE A LIGOVÝ ROZPIS
+      // =========================================================================
+      const FORMATIONS = {
+        '4-3-3': [
+          { id: 'LW', label: 'LW', pos: 'ATT' },
+          { id: 'ST', label: 'ST', pos: 'ATT' },
+          { id: 'RW', label: 'RW', pos: 'ATT' },
+          { id: 'LCM', label: 'LCM', pos: 'MID' },
+          { id: 'CM', label: 'CM', pos: 'MID' },
+          { id: 'RCM', label: 'RCM', pos: 'MID' },
+          { id: 'LB', label: 'LB', pos: 'DEF' },
+          { id: 'LCB', label: 'LCB', pos: 'DEF' },
+          { id: 'RCB', label: 'RCB', pos: 'DEF' },
+          { id: 'RB', label: 'RB', pos: 'DEF' },
+          { id: 'GK', label: 'GK', pos: 'GK' }
+        ],
+        '4-4-2': [
+          { id: 'LS', label: 'LS', pos: 'ATT' },
+          { id: 'RS', label: 'RS', pos: 'ATT' },
+          { id: 'LM', label: 'LM', pos: 'MID' },
+          { id: 'LCM', label: 'LCM', pos: 'MID' },
+          { id: 'RCM', label: 'RCM', pos: 'MID' },
+          { id: 'RM', label: 'RM', pos: 'MID' },
+          { id: 'LB', label: 'LB', pos: 'DEF' },
+          { id: 'LCB', label: 'LCB', pos: 'DEF' },
+          { id: 'RCB', label: 'RCB', pos: 'DEF' },
+          { id: 'RB', label: 'RB', pos: 'DEF' },
+          { id: 'GK', label: 'GK', pos: 'GK' }
+        ],
+        '4-2-3-1': [
+          { id: 'ST', label: 'ST', pos: 'ATT' },
+          { id: 'LAM', label: 'LAM', pos: 'MID' },
+          { id: 'CAM', label: 'CAM', pos: 'MID' },
+          { id: 'RAM', label: 'RAM', pos: 'MID' },
+          { id: 'LDM', label: 'LDM', pos: 'MID' },
+          { id: 'RDM', label: 'RDM', pos: 'MID' },
+          { id: 'LB', label: 'LB', pos: 'DEF' },
+          { id: 'LCB', label: 'LCB', pos: 'DEF' },
+          { id: 'RCB', label: 'RCB', pos: 'DEF' },
+          { id: 'RB', label: 'RB', pos: 'DEF' },
+          { id: 'GK', label: 'GK', pos: 'GK' }
+        ],
+        '3-5-2': [
+          { id: 'LS', label: 'LS', pos: 'ATT' },
+          { id: 'RS', label: 'RS', pos: 'ATT' },
+          { id: 'LM', label: 'LM', pos: 'MID' },
+          { id: 'LCM', label: 'LCM', pos: 'MID' },
+          { id: 'CAM', label: 'CAM', pos: 'MID' },
+          { id: 'RCM', label: 'RCM', pos: 'MID' },
+          { id: 'RM', label: 'RM', pos: 'MID' },
+          { id: 'LCB', label: 'LCB', pos: 'DEF' },
+          { id: 'CB', label: 'CB', pos: 'DEF' },
+          { id: 'RCB', label: 'RCB', pos: 'DEF' },
+          { id: 'GK', label: 'GK', pos: 'GK' }
+        ],
+        '5-3-2': [
+          { id: 'LS', label: 'LS', pos: 'ATT' },
+          { id: 'RS', label: 'RS', pos: 'ATT' },
+          { id: 'LCM', label: 'LCM', pos: 'MID' },
+          { id: 'CM', label: 'CM', pos: 'MID' },
+          { id: 'RCM', label: 'RCM', pos: 'MID' },
+          { id: 'LWB', label: 'LWB', pos: 'DEF' },
+          { id: 'LCB', label: 'LCB', pos: 'DEF' },
+          { id: 'CB', label: 'CB', pos: 'DEF' },
+          { id: 'RCB', label: 'RCB', pos: 'DEF' },
+          { id: 'RWB', label: 'RWB', pos: 'DEF' },
+          { id: 'GK', label: 'GK', pos: 'GK' }
+        ]
+      };
+
+      const LEAGUE_SCHEDULE = [
+        { round: 1, matches: [['pelcik', 'david'], ['vilda', 'sova']], bye: 'mistr' },
+        { round: 2, matches: [['pelcik', 'sova'], ['mistr', 'vilda']], bye: 'david' },
+        { round: 3, matches: [['david', 'vilda'], ['pelcik', 'mistr']], bye: 'sova' },
+        { round: 4, matches: [['pelcik', 'vilda'], ['david', 'mistr']], bye: 'sova' },
+        { round: 5, matches: [['david', 'sova'], ['mistr', 'pelcik']], bye: 'vilda' },
+        { round: 6, matches: [['david', 'pelcik'], ['sova', 'vilda']], bye: 'mistr' },
+        { round: 7, matches: [['sova', 'mistr'], ['vilda', 'pelcik']], bye: 'david' },
+        { round: 8, matches: [['mistr', 'david'], ['vilda', 'sova']], bye: 'pelcik' }
+      ];
+
+      // =========================================================================
+      // 5. STAV HRY A INICIALIZACE
+      // =========================================================================
+      let gameState = null;
+      let wheelRotationDeg = 0;
+      let matchInterval = null;
+      let davidBidTimeout = null;
+
+      function generateStarterFreeAgents(prefix, minOvr, maxOvr) {
+        const specs = [
+          { pos: 'GK', name: 'Marek Novák' },
+          { pos: 'DEF', name: 'Petr Dvořák' },
+          { pos: 'DEF', name: 'Jakub Svoboda' },
+          { pos: 'DEF', name: 'Jan Kučera' },
+          { pos: 'DEF', name: 'Tomáš Veselý' },
+          { pos: 'MID', name: 'Ondřej Horák' },
+          { pos: 'MID', name: 'Filip Němec' },
+          { pos: 'MID', name: 'Lukáš Pokorný' },
+          { pos: 'ATT', name: 'Martin Marek' },
+          { pos: 'ATT', name: 'David Král' },
+          { pos: 'ATT', name: 'Adam Růžička' }
+        ];
+        return specs.map((s, idx) => {
+          const ovr = minOvr + ((idx * 3) % (maxOvr - minOvr + 1));
+          return {
+            id: `${prefix}-free-${idx}`,
+            name: `${s.name} (Volný)`,
+            pos: s.pos,
+            ovr,
+            nation: 'Česko',
+            flag: '⚪',
+            club: 'Základní kádr',
+            recForm: 'Univerzální',
+            pac: ovr,
+            sho: ovr - 2,
+            pas: ovr - 1,
+            def: s.pos === 'DEF' || s.pos === 'GK' ? ovr + 1 : ovr - 10,
+            skin: '#f1c7ad',
+            hair: '#451a03',
+            hairStyle: 'short',
+            beard: false,
+            isFreeAgent: true
+          };
+        });
+      }
+
+      function createNewGameState() {
+        const pool = PANINI_DATABASE.map((p) => ({ ...p }));
+        const firstCard = drawBalancedCard(pool, null);
+        const startBid = getBasePrice(firstCard.ovr);
+
+        const state = {
+          activeScreen: 'auction',
+          squadViewOwner: 'pelcik',
+          selectedPitchSlot: null,
+          albumFilter: 'all',
+          seasonYear: '2026/27',
+          seasonIndex: 1,
+          currentRound: 1,
+          roundCompleted: false,
+          pool,
+          auction: {
+            card: firstCard,
+            currentBid: startBid,
+            stagedAdd: 0,
+            leader: null,
+            davidThinking: false,
+            davidMsg: 'Čau Pelcíku! Kdo první přihodí na tuhle kartu?'
+          },
+          auctionHistory: [],
+          contracts: [],
+          teams: {
+            pelcik: {
+              id: 'pelcik',
+              name: 'Pelcík',
+              tag: 'Ty',
+              budget: 100000,
+              formation: '4-3-3',
+              tactic: 'balanced',
+              squad: generateStarterFreeAgents('pelcik', 60, 64),
+              slots: {},
+              stats: { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 }
+            },
+            david: {
+              id: 'david',
+              name: 'David',
+              tag: 'Online hráč',
+              budget: 100000,
+              formation: '4-3-3',
+              tactic: 'balanced',
+              squad: generateStarterFreeAgents('david', 60, 65),
+              slots: {},
+              stats: { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 }
+            },
+            sova: {
+              id: 'sova',
+              name: 'Sova',
+              tag: 'AI • Chaotik',
+              fixedOvr: 62,
+              stats: { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 }
+            },
+            vilda: {
+              id: 'vilda',
+              name: 'Vilda',
+              tag: 'Taktik',
+              fixedOvr: 83,
+              stats: { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 }
+            },
+            mistr: {
+              id: 'mistr',
+              name: 'Ligový mistr',
+              tag: 'Šampion ligy',
+              fixedOvr: 89,
+              stats: { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 }
+            }
+          },
+          match: {
+            status: 'idle',
+            minute: 0,
+            speed: 1,
+            homeId: 'pelcik',
+            awayId: 'david',
+            score: { home: 0, away: 0 },
+            scorers: [],
+            possHome: 50,
+            danger: { home: 0, away: 0 },
+            shots: { home: 0, away: 0 },
+            posts: { home: 0, away: 0 },
+            ballPos: { x: 50, y: 50 },
+            activeZone: 'mid',
+            actionLabel: 'Čeká se na výkop',
+            events: []
+          }
+        };
+
+        autoFillBestEleven(state.teams.pelcik);
+        autoFillBestEleven(state.teams.david);
+        return state;
+      }
+
+      function getBasePrice(ovr) {
+        if (ovr >= 90) return 18000;
+        if (ovr >= 88) return 15000;
+        if (ovr >= 85) return 12000;
+        if (ovr >= 81) return 8500;
+        if (ovr >= 77) return 5500;
+        return 3500;
+      }
+
+      function drawBalancedCard(pool, currentState) {
+        if (!pool || pool.length === 0) return null;
+        if (currentState) {
+          const pelcikTeam = currentState.teams.pelcik;
+          const freePositions = pelcikTeam.squad.filter((p) => p.isFreeAgent).map((p) => p.pos);
+          if (freePositions.length > 0 && Math.random() < 0.6) {
+            const targetPos = freePositions[Math.floor(Math.random() * freePositions.length)];
+            const matching = pool.filter((c) => c.pos === targetPos);
+            if (matching.length > 0) {
+              const pick = matching[Math.floor(Math.random() * matching.length)];
+              const idx = pool.findIndex((x) => x.id === pick.id);
+              return pool.splice(idx, 1)[0];
+            }
+          }
+        }
+        const randIndex = Math.floor(Math.random() * pool.length);
+        return pool.splice(randIndex, 1)[0];
+      }
+
+      // =========================================================================
+      // 6. SESTAVA 11 HRÁČŮ A VÝPOČET SÍLY
+      // =========================================================================
+      function autoFillBestEleven(teamObj) {
+        if (!teamObj.squad) return;
+        const slotsDef = FORMATIONS[teamObj.formation] || FORMATIONS['4-3-3'];
+        const sortedSquad = [...teamObj.squad].sort((a, b) => b.ovr - a.ovr);
+        const usedIds = new Set();
+        const newSlots = {};
+
+        slotsDef.forEach((slot) => {
+          const exact = sortedSquad.find((p) => !usedIds.has(p.id) && p.pos === slot.pos);
+          if (exact) {
+            newSlots[slot.id] = exact.id;
+            usedIds.add(exact.id);
+          }
+        });
+
+        slotsDef.forEach((slot) => {
+          if (newSlots[slot.id]) return;
+          const fallback =
+            sortedSquad.find((p) => !usedIds.has(p.id) && (slot.pos === 'GK' ? p.pos === 'GK' : p.pos !== 'GK')) ||
+            sortedSquad.find((p) => !usedIds.has(p.id));
+          if (fallback) {
+            newSlots[slot.id] = fallback.id;
+            usedIds.add(fallback.id);
+          }
+        });
+
+        teamObj.slots = newSlots;
+      }
+
+      function getTeamRatings(teamObj) {
+        if (teamObj.fixedOvr) {
+          return {
+            overall: teamObj.fixedOvr,
+            att: teamObj.fixedOvr + 1,
+            mid: teamObj.fixedOvr,
+            def: teamObj.fixedOvr - 1
+          };
+        }
+
+        const slotsDef = FORMATIONS[teamObj.formation] || FORMATIONS['4-3-3'];
+        const map = new Map(teamObj.squad.map((p) => [p.id, p]));
+
+        let totalSum = 0;
+        let attSum = 0, attCount = 0;
+        let midSum = 0, midCount = 0;
+        let defSum = 0, defCount = 0;
+
+        slotsDef.forEach((slot) => {
+          const p = map.get(teamObj.slots[slot.id]);
+          const effOvr = p ? (p.pos === slot.pos ? p.ovr : Math.max(55, p.ovr - 5)) : 60;
+          totalSum += effOvr;
+
+          if (slot.pos === 'ATT') {
+            attSum += effOvr;
+            attCount += 1;
+          } else if (slot.pos === 'MID') {
+            midSum += effOvr;
+            midCount += 1;
+          } else {
+            defSum += effOvr;
+            defCount += 1;
+          }
+        });
+
+        return {
+          overall: Math.round(totalSum / 11),
+          att: attCount ? Math.round(attSum / attCount) : 60,
+          mid: midCount ? Math.round(midSum / midCount) : 60,
+          def: defCount ? Math.round(defSum / defCount) : 60
+        };
+      }
+
+      // =========================================================================
+      // 7. ONLINE PROTIHRÁČ DAVID V AUKCÍCH
+      // =========================================================================
+      function evaluateDavidBidCeiling(card, davidTeam, pelcikTeam) {
+        const base = getBasePrice(card.ovr);
+        const dRatings = getTeamRatings(davidTeam);
+        const pRatings = getTeamRatings(pelcikTeam);
+
+        const slotPlayers = Object.values(davidTeam.slots)
+          .map((id) => davidTeam.squad.find((p) => p.id === id))
+          .filter(Boolean);
+        const weakestOnPos = slotPlayers
+          .filter((p) => p.pos === card.pos)
+          .sort((a, b) => a.ovr - b.ovr)[0];
+
+        const upgradeGain = weakestOnPos ? Math.max(0, card.ovr - weakestOnPos.ovr) : 12;
+        const rivalryBoost = pRatings.overall > dRatings.overall ? 1.18 : 0.96;
+        const needFactor = upgradeGain >= 15 ? 1.32 : upgradeGain >= 8 ? 1.15 : 0.85;
+
+        const maxBudgetShare = Math.floor(davidTeam.budget * 0.36);
+        const calculated = Math.round((base * needFactor * rivalryBoost) / 100) * 100;
+
+        return Math.max(base, Math.min(calculated, maxBudgetShare));
+      }
+
+      function triggerDavidCounterBid() {
+        clearTimeout(davidBidTimeout);
+        const auc = gameState.auction;
+        if (!auc.card) return;
+
+        auc.davidThinking = true;
+        auc.davidMsg = 'Počkej vteřinu, koukám do rozpočtu...';
+        renderAuctionScreen();
+
+        davidBidTimeout = setTimeout(() => {
+          auc.davidThinking = false;
+          const davidTeam = gameState.teams.david;
+          const pelcikTeam = gameState.teams.pelcik;
+          const ceiling = evaluateDavidBidCeiling(auc.card, davidTeam, pelcikTeam);
+
+          const incrementOptions = [200, 500, 1000, 1500];
+          const step = incrementOptions[Math.floor(Math.random() * incrementOptions.length)];
+          const proposed = auc.currentBid + step;
+
+          if (proposed <= ceiling && proposed <= davidTeam.budget && Math.random() < 0.76) {
+            auc.currentBid = proposed;
+            auc.leader = 'david';
+            auc.davidMsg = `Dávám ${proposed.toLocaleString('cs-CZ')}! ${auc.card.name} se mi teď mega hodí do sestavy.`;
+            playSound('chip');
+          } else {
+            auc.davidMsg =
+              auc.currentBid > ceiling
+                ? `Tak vysoko nejdu, nechávám ti ho Pelcíku!`
+                : `Teď šetřím žetony na jiný post, ber si ho.`;
+          }
+
+          renderAuctionScreen();
+        }, 700);
+      }
+
+      function settleCurrentAuction(forceWinner) {
+        clearTimeout(davidBidTimeout);
+        const auc = gameState.auction;
+        if (!auc.card) {
+          showToast('Nejprve roztoč kolo štěstí!');
+          return;
+        }
+
+        let winnerId = forceWinner || auc.leader;
+        let finalPrice = auc.currentBid;
+
+        if (!winnerId) {
+          winnerId = gameState.teams.david.budget >= finalPrice ? 'david' : 'pelcik';
+        }
+
+        const buyer = gameState.teams[winnerId];
+        if (buyer.budget < finalPrice) {
+          finalPrice = buyer.budget;
+        }
+
+        buyer.budget = Math.max(0, buyer.budget - finalPrice);
+
+        const freeIdx = buyer.squad.findIndex((p) => p.isFreeAgent && p.pos === auc.card.pos);
+        const signedCard = { ...auc.card, paid: finalPrice, isFreeAgent: false };
+        if (freeIdx >= 0) {
+          buyer.squad.splice(freeIdx, 1, signedCard);
+        } else {
+          buyer.squad.push(signedCard);
+        }
+
+        autoFillBestEleven(buyer);
+
+        if (winnerId === 'david' && Math.random() < 0.35) {
+          const forms = Object.keys(FORMATIONS);
+          buyer.formation = forms[Math.floor(Math.random() * forms.length)];
+          autoFillBestEleven(buyer);
+        }
+
+        gameState.auctionHistory.unshift({
+          name: auc.card.name,
+          pos: auc.card.pos,
+          ovr: auc.card.ovr,
+          winnerId,
+          price: finalPrice
+        });
+
+        playSound('win');
+        const winnerLabel = winnerId === 'david' ? 'David (Online)' : buyer.name;
+        showToast(`${winnerLabel} získal ${auc.card.name} za ${finalPrice.toLocaleString('cs-CZ')}!`);
+
+        const nextCard = drawBalancedCard(gameState.pool, gameState);
+        gameState.auction = {
+          card: nextCard,
+          currentBid: nextCard ? getBasePrice(nextCard.ovr) : 0,
+          stagedAdd: 0,
+          leader: null,
+          davidThinking: false,
+          davidMsg: nextCard
+            ? `Další karta: ${nextCard.name} (${nextCard.ovr} OVR). Kolik přihodíš?`
+            : 'Všechny karty z balíčku byly rozebrány!'
+        };
+
+        renderAll();
+      }
+
+      // =========================================================================
+      // 8. ŽIVÝ ZÁPAS (BETANO TRACKER) A LIGOVÁ SIMULACE KOLA
+      // =========================================================================
+      function getTacticProfile(tactic) {
+        if (tactic === 'attacking') {
+          return {
+            attBonus: 1.28,
+            defFactor: 0.78,
+            possBias: 7,
+            counterVulnerability: 1.45,
+            label: 'Totální útok: výrazně vyšší šance na gól i tlak ve vápně, ale otevřená obrana pro brejky!'
+          };
+        }
+        if (tactic === 'defensive') {
+          return {
+            attBonus: 0.78,
+            defFactor: 1.28,
+            possBias: -6,
+            counterVulnerability: 0.65,
+            label: 'Beton / Defenziva: pevný obranný blok a minimum brejků soupeře, méně šancí dopředu.'
+          };
+        }
+        return {
+          attBonus: 1.0,
+          defFactor: 1.0,
+          possBias: 0,
+          counterVulnerability: 1.0,
+          label: 'Vyvážená hra: stabilní kontrola středu bez odkrytí obrany.'
+        };
+      }
+
+      function getRoundFixtureForPelcik(roundNum) {
+        const scheduleItem = LEAGUE_SCHEDULE[(roundNum - 1) % LEAGUE_SCHEDULE.length];
+        const pelcikMatch = scheduleItem.matches.find((pair) => pair.includes('pelcik'));
+        if (!pelcikMatch) {
+          return { homeId: 'pelcik', awayId: 'david', isExhibition: true, scheduleItem };
+        }
+        return { homeId: pelcikMatch[0], awayId: pelcikMatch[1], isExhibition: false, scheduleItem };
+      }
+
+      function getDisplayTeamName(teamId) {
+        if (teamId === 'david') return 'David • Online';
+        return gameState.teams[teamId].name;
+      }
+
+      function pickMatchScorer(teamId) {
+        const team = gameState.teams[teamId];
+        if (!team || !team.squad) {
+          const fallbacks = {
+            sova: 'Karel Sova',
+            vilda: 'Vilda Kanón',
+            mistr: 'Šampion Ligy'
+          };
+          return fallbacks[teamId] || 'Útočník';
+        }
+        const starters = Object.values(team.slots)
+          .map((id) => team.squad.find((p) => p.id === id))
+          .filter(Boolean);
+        const pool = starters.length ? starters : team.squad;
+        const weighted = pool.map((p) => {
+          let w = Math.max(2, p.ovr - 55);
+          if (p.pos === 'ATT') w *= 2.8;
+          else if (p.pos === 'MID') w *= 1.6;
+          else if (p.pos === 'DEF') w *= 0.5;
+          else w *= 0.1;
+          return { name: p.name.replace(' (Volný)', ''), weight: w };
+        });
+        const total = weighted.reduce((s, x) => s + x.weight, 0);
+        let r = Math.random() * total;
+        for (const item of weighted) {
+          r -= item.weight;
+          if (r <= 0) return item.name;
+        }
+        return weighted[0].name;
+      }
+
+      function startRoundLiveMatch() {
+        if (gameState.match.status === 'running') return;
+        if (gameState.roundCompleted) {
+          showToast('Všechna kola sezóny jsou dohrána. Zahaj novou sezónu v záložce Liga!');
+          return;
+        }
+
+        const fixture = getRoundFixtureForPelcik(gameState.currentRound);
+
+        gameState.match = {
+          status: 'running',
+          minute: 0,
+          speed: gameState.match.speed || 1,
+          homeId: fixture.homeId,
+          awayId: fixture.awayId,
+          isExhibition: fixture.isExhibition,
+          score: { home: 0, away: 0 },
+          scorers: [],
+          possHome: 50,
+          danger: { home: 0, away: 0 },
+          shots: { home: 0, away: 0 },
+          posts: { home: 0, away: 0 },
+          ballPos: { x: 50, y: 50 },
+          activeZone: 'mid',
+          actionLabel: 'Výkop ve středu hřiště',
+          events: [
+            {
+              minute: 1,
+              type: 'info',
+              text: `Utkání ${getDisplayTeamName(fixture.homeId)} vs. ${getDisplayTeamName(fixture.awayId)} právě odstartovalo!`
+            }
+          ]
+        };
+
+        document.getElementById('roundSummaryCard').classList.add('hidden');
+        renderMatchScreen();
+        scheduleMatchStep();
+      }
+
+      function scheduleMatchStep() {
+        clearTimeout(matchInterval);
+        if (!gameState || gameState.match.status !== 'running') return;
+        const stepDelay = gameState.match.speed === 4 ? 95 : gameState.match.speed === 2 ? 190 : 360;
+        matchInterval = setTimeout(advanceMatchMinute, stepDelay);
+      }
+
+      function advanceMatchMinute() {
+        if (!gameState || gameState.match.status !== 'running') return;
+
+        const m = gameState.match;
+        m.minute += 1;
+
+        const pelcikIsHome = m.homeId === 'pelcik';
+        const homeTeam = gameState.teams[m.homeId];
+        const awayTeam = gameState.teams[m.awayId];
+
+        const hRatings = getTeamRatings(homeTeam);
+        const aRatings = getTeamRatings(awayTeam);
+
+        const pelcikTactic = getTacticProfile(gameState.teams.pelcik.tactic);
+        const oppTacticMode =
+          m.minute > 65 && (pelcikIsHome ? m.score.away < m.score.home : m.score.home < m.score.away)
+            ? 'attacking'
+            : 'balanced';
+        const oppTactic = getTacticProfile(oppTacticMode);
+
+        // Pokud hraje David • Online a v 66. minutě prohrává, vypíše zprávu o změně taktiky
+        if (m.minute === 66 && (m.homeId === 'david' || m.awayId === 'david') && oppTacticMode === 'attacking') {
+          pushMatchEvent(66, 'info', '⚡ David • Online přepnul taktiku na Totální útok a tlačí se dopředu!');
+        }
+
+        const hMod = pelcikIsHome ? pelcikTactic : oppTactic;
+        const aMod = pelcikIsHome ? oppTactic : pelcikTactic;
+
+        const hStrength = hRatings.overall * hMod.attBonus;
+        const aStrength = aRatings.overall * aMod.attBonus;
+
+        const targetPoss = Math.max(
+          30,
+          Math.min(70, Math.round((hStrength / (hStrength + aStrength)) * 100 + hMod.possBias - aMod.possBias))
+        );
+        m.possHome = Math.round(m.possHome * 0.72 + targetPoss * 0.28);
+
+        const homeHasBall = Math.random() * 100 < m.possHome;
+        const pelcikAttackingNow = (homeHasBall && pelcikIsHome) || (!homeHasBall && !pelcikIsHome);
+
+        if (pelcikAttackingNow) {
+          const r = Math.random();
+          if (r < 0.36) {
+            m.activeZone = 'mid';
+            m.ballPos = { x: 46 + Math.random() * 14, y: 25 + Math.random() * 50 };
+            m.actionLabel = 'Pelcík kombinuje ve středu pole';
+          } else if (r < 0.86) {
+            m.activeZone = 'att';
+            m.ballPos = { x: 74 + Math.random() * 20, y: 20 + Math.random() * 60 };
+            if (pelcikIsHome) m.danger.home += 1;
+            else m.danger.away += 1;
+            m.actionLabel = 'Nebezpečný útok Pelcíka ve vápně!';
+
+            simulateAttackEvent(true, pelcikIsHome, hRatings, aRatings, hMod, aMod, false);
+          } else {
+            m.activeZone = 'def';
+            m.ballPos = { x: 14 + Math.random() * 18, y: 22 + Math.random() * 56 };
+            m.actionLabel = 'Ztráta míče! Rychlý protiútok soupeře';
+            if (pelcikTactic.counterVulnerability > 1.1 && Math.random() < 0.34) {
+              pushMatchEvent(m.minute, 'counter', `⚡ Rychlý protiútok! Otevřená obrana Pelcíka musí hasit brejk!`);
+              simulateAttackEvent(false, pelcikIsHome, hRatings, aRatings, hMod, aMod, true);
+            }
+          }
+        } else {
+          const r = Math.random();
+          const oppName = getDisplayTeamName(pelcikIsHome ? m.awayId : m.homeId);
+          if (r < 0.38) {
+            m.activeZone = 'mid';
+            m.ballPos = { x: 40 + Math.random() * 14, y: 25 + Math.random() * 50 };
+            m.actionLabel = `${oppName} drží míč ve středu`;
+          } else {
+            m.activeZone = 'def';
+            m.ballPos = { x: 8 + Math.random() * 22, y: 20 + Math.random() * 60 };
+            if (pelcikIsHome) m.danger.away += 1;
+            else m.danger.home += 1;
+            m.actionLabel = `Tlak do obrany Pelcíka!`;
+
+            simulateAttackEvent(false, pelcikIsHome, hRatings, aRatings, hMod, aMod, false);
+          }
+        }
+
+        if (Math.random() < 0.045) {
+          const cardTeam = Math.random() < 0.5 ? getDisplayTeamName(m.homeId) : getDisplayTeamName(m.awayId);
+          pushMatchEvent(m.minute, 'card', `🟨 Žlutá karta pro hráče týmu ${cardTeam} po tvrdém zákroku.`);
+        } else if (Math.random() < 0.065) {
+          const cornerTeam = pelcikAttackingNow ? 'Pelcík' : getDisplayTeamName(pelcikIsHome ? m.awayId : m.homeId);
+          pushMatchEvent(m.minute, 'corner', `🚩 Rohový kop pro tým ${cornerTeam}.`);
+        }
+
+        if (m.minute === 45) {
+          pushMatchEvent(45, 'info', '⏱️ Konec 1. poločasu.');
+        }
+
+        if (m.minute >= 90) {
+          completeRoundAndMatch();
+          return;
+        }
+
+        renderMatchScreen();
+        scheduleMatchStep();
+      }
+
+      function simulateAttackEvent(isPelcikAttack, pelcikIsHome, hRatings, aRatings, hMod, aMod, isCounter) {
+        const m = gameState.match;
+        const attSide = (isPelcikAttack && pelcikIsHome) || (!isPelcikAttack && !pelcikIsHome) ? 'home' : 'away';
+        const attTeamId = attSide === 'home' ? m.homeId : m.awayId;
+        const attTeamName = getDisplayTeamName(attTeamId);
+
+        const attMod = attSide === 'home' ? hMod : aMod;
+        const defMod = attSide === 'home' ? aMod : hMod;
+        const attPower = attSide === 'home' ? hRatings.att : aRatings.att;
+        const defPower = attSide === 'home' ? aRatings.def : hRatings.def;
+
+        if (Math.random() > 0.54 * attMod.attBonus) return;
+
+        m.shots[attSide] += 1;
+        const shooter = pickMatchScorer(attTeamId);
+
+        if (Math.random() < 0.11) {
+          m.posts[attSide] += 1;
+          pushMatchEvent(m.minute, 'post', `🥅 TYČ! ${shooter} (${attTeamName}) napálil brankovou konstrukci!`);
+          return;
+        }
+
+        const ratio = attPower / Math.max(52, defPower * defMod.defFactor);
+        const counterBoost = isCounter ? 1.32 : 1.0;
+        const goalChance = Math.min(0.42, Math.max(0.06, 0.145 * ratio * counterBoost));
+
+        if (Math.random() < goalChance) {
+          m.score[attSide] += 1;
+          m.scorers.push({ side: attSide, teamName: attTeamName, scorer: shooter, minute: m.minute });
+          m.actionLabel = `⚽ GÓL! ${shooter} (${attTeamName})`;
+          pushMatchEvent(m.minute, 'goal', `⚽ GÓL! ${shooter} skóruje za ${attTeamName}!`);
+          playSound('goal');
+          showGoalCelebration(attTeamName, shooter, m.minute);
+        } else {
+          pushMatchEvent(m.minute, 'shot', `🧤 Nebezpečná střela: ${shooter} (${attTeamName}), gólman zasahuje.`);
+        }
+      }
+
+      function pushMatchEvent(minute, type, text) {
+        gameState.match.events.unshift({ minute, type, text });
+      }
+
+      function showGoalCelebration(teamName, scorer, minute) {
+        const box = document.getElementById('goalCelebrationBox');
+        document.getElementById('goalCelTeam').textContent = `GÓL • ${teamName}`;
+        document.getElementById('goalCelPlayer').textContent = scorer;
+        document.getElementById('goalCelMinute').textContent = `${minute}'`;
+        box.classList.remove('hidden');
+        setTimeout(() => box.classList.add('hidden'), 1350);
+      }
+
+      function completeRoundAndMatch() {
+        const m = gameState.match;
+        m.status = 'finished';
+        m.actionLabel = 'Konec utkání';
+        pushMatchEvent(90, 'info', `🏁 Konec zápasu! Konečné skóre ${m.score.home} : ${m.score.away}.`);
+
+        const fixture = getRoundFixtureForPelcik(gameState.currentRound);
+
+        if (!m.isExhibition) {
+          recordLeagueMatchResult(m.homeId, m.awayId, m.score.home, m.score.away);
+        }
+
+        const otherSummaries = [];
+        fixture.scheduleItem.matches.forEach(([t1, t2]) => {
+          if (t1 === m.homeId && t2 === m.awayId) return;
+          const res = simulateLeaguePairMatch(t1, t2);
+          recordLeagueMatchResult(t1, t2, res.g1, res.g2);
+          otherSummaries.push(`${getDisplayTeamName(t1)} ${res.g1}:${res.g2} ${getDisplayTeamName(t2)}`);
+        });
+
+        const pelcikIsHome = m.homeId === 'pelcik';
+        const pGoals = pelcikIsHome ? m.score.home : m.score.away;
+        const oppGoals = pelcikIsHome ? m.score.away : m.score.home;
+
+        let rewardPelcik = 3000;
+        let titleText = `Prohra Pelcíka (${pGoals} : ${oppGoals})`;
+        if (pGoals > oppGoals) {
+          rewardPelcik = 30000;
+          titleText = `Vítězství Pelcíka (${pGoals} : ${oppGoals})!`;
+          playSound('win');
+        } else if (pGoals === oppGoals) {
+          rewardPelcik = 10000;
+          titleText = `Remíza (${pGoals} : ${oppGoals})`;
+        }
+
+        gameState.teams.pelcik.budget += rewardPelcik;
+
+        if (m.homeId === 'david' || m.awayId === 'david') {
+          const dGoals = m.homeId === 'david' ? m.score.home : m.score.away;
+          const dOpp = m.homeId === 'david' ? m.score.away : m.score.home;
+          gameState.teams.david.budget += dGoals > dOpp ? 30000 : dGoals === dOpp ? 10000 : 3000;
+        } else {
+          gameState.teams.david.budget += 10000;
+        }
+
+        const sumCard = document.getElementById('roundSummaryCard');
+        document.getElementById('roundSummaryTitle').textContent = titleText;
+        document.getElementById('roundSummaryReward').textContent =
+          `Odměna +${rewardPelcik.toLocaleString('cs-CZ')} žetonů připsána Pelcíkovi.`;
+        document.getElementById('roundOtherResults').textContent =
+          otherSummaries.length > 0 ? `Ostatní zápasy kola: ${otherSummaries.join(' • ')}` : '';
+        sumCard.classList.remove('hidden');
+
+        if (gameState.currentRound < LEAGUE_SCHEDULE.length) {
+          gameState.currentRound += 1;
+        } else {
+          gameState.roundCompleted = true;
+          generatePostSeasonContracts();
+        }
+
+        renderAll();
+      }
+
+      function simulateLeaguePairMatch(id1, id2) {
+        const r1 = getTeamRatings(gameState.teams[id1]).overall;
+        const r2 = getTeamRatings(gameState.teams[id2]).overall;
+        const diff = (r1 - r2) / 14;
+        const g1 = Math.max(0, Math.min(5, Math.round(1.3 + diff + (Math.random() * 2.2 - 1.0))));
+        const g2 = Math.max(0, Math.min(5, Math.round(1.3 - diff + (Math.random() * 2.2 - 1.0))));
+        return { g1, g2 };
+      }
+
+      function recordLeagueMatchResult(id1, id2, g1, g2) {
+        const s1 = gameState.teams[id1].stats;
+        const s2 = gameState.teams[id2].stats;
+        s1.played += 1;
+        s2.played += 1;
+        s1.gf += g1;
+        s1.ga += g2;
+        s2.gf += g2;
+        s2.ga += g1;
+
+        if (g1 > g2) {
+          s1.won += 1;
+          s1.pts += 3;
+          s2.lost += 1;
+        } else if (g2 > g1) {
+          s2.won += 1;
+          s2.pts += 3;
+          s1.lost += 1;
+        } else {
+          s1.drawn += 1;
+          s2.drawn += 1;
+          s1.pts += 1;
+          s2.pts += 1;
+        }
+      }
+
+      // =========================================================================
+      // 9. POSEZÓNNÍ PŘESTUPY, SMLOUVY A NOVÝ ROK (+10 000 ŽETONŮ)
+      // =========================================================================
+      function generatePostSeasonContracts() {
+        const stars = gameState.teams.pelcik.squad
+          .filter((p) => !p.isFreeAgent)
+          .sort((a, b) => b.ovr - a.ovr)
+          .slice(0, 3);
+
+        const suitors = ['Vilda', 'Ligový mistr', 'David (Online)'];
+        gameState.contracts = stars.map((player, idx) => {
+          const fee = Math.min(3500, Math.max(500, Math.round(((player.ovr - 70) * 150) / 100) * 100));
+          const sellValue = Math.round(getBasePrice(player.ovr) * 0.9);
+          return {
+            playerId: player.id,
+            playerName: player.name,
+            ovr: player.ovr,
+            pos: player.pos,
+            suitor: suitors[idx % suitors.length],
+            keepFee: fee,
+            sellValue
+          };
+        });
+
+        if (gameState.contracts.length > 0) {
+          showToast('Konec sezóny! Máš nové přestupové nabídky v horní liště.');
+        }
+      }
+
+      function startNextSeason() {
+        gameState.seasonIndex += 1;
+        const startYear = 2025 + gameState.seasonIndex;
+        gameState.seasonYear = `${startYear}/${String(startYear + 1).slice(-2)}`;
+        gameState.currentRound = 1;
+        gameState.roundCompleted = false;
+
+        gameState.teams.pelcik.budget += 10000;
+        gameState.teams.david.budget += 10000;
+
+        Object.values(gameState.teams).forEach((t) => {
+          t.stats = { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, pts: 0 };
+        });
+
+        gameState.match.status = 'idle';
+        gameState.match.minute = 0;
+        gameState.match.score = { home: 0, away: 0 };
+        gameState.match.scorers = [];
+        gameState.match.events = [];
+
+        playSound('win');
+        showToast(`Nová sezóna ${gameState.seasonYear}! Připsáno +10 000 žetonů.`);
+        renderAll();
+      }
+
+      // =========================================================================
+      // 10. VYKRESLOVÁNÍ VŠECH OBRAZOVEK
+      // =========================================================================
+      function renderAll() {
+        renderTopBarAndNav();
+        renderAuctionScreen();
+        renderSquadScreen();
+        renderMatchScreen();
+        renderLeagueScreen();
+        renderAlbumScreen();
+        renderContractsModal();
+      }
+
+      function renderTopBarAndNav() {
+        const pTeam = gameState.teams.pelcik;
+        const dTeam = gameState.teams.david;
+        const pRat = getTeamRatings(pTeam);
+        const dRat = getTeamRatings(dTeam);
+
+        document.getElementById('seasonRoundSubtitle').textContent = gameState.roundCompleted
+          ? `Sezóna ${gameState.seasonYear} • Dohráno`
+          : `Sezóna ${gameState.seasonYear} • ${gameState.currentRound}. kolo z 8`;
+
+        document.getElementById('hdrPelcikBudget').textContent = pTeam.budget.toLocaleString('cs-CZ');
+        document.getElementById('hdrPelcikOvr').textContent = String(pRat.overall);
+        document.getElementById('hdrDavidBudget').textContent = dTeam.budget.toLocaleString('cs-CZ');
+        document.getElementById('hdrDavidOvr').textContent = String(dRat.overall);
+        document.getElementById('contractsBadgeCount').textContent = String(gameState.contracts.length);
+
+        const screens = ['auction', 'squad', 'match', 'league', 'album'];
+        screens.forEach((key) => {
+          const sec = document.getElementById(`screen${key.charAt(0).toUpperCase() + key.slice(1)}`);
+          if (sec) sec.classList.toggle('hidden', gameState.activeScreen !== key);
+        });
+
+        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+          const target = btn.getAttribute('data-nav');
+          const active = target === gameState.activeScreen;
+          btn.className = active
+            ? 'bottom-nav-btn py-2 px-1 rounded-2xl bg-emerald-500 text-slate-950 flex flex-col items-center justify-center gap-0.5 transition shadow-md'
+            : 'bottom-nav-btn py-2 px-1 rounded-2xl text-slate-300 hover:text-white flex flex-col items-center justify-center gap-0.5 transition';
+        });
+      }
+
+      function renderAuctionScreen() {
+        const auc = gameState.auction;
+        const c = auc.card;
+
+        document.getElementById('poolCounterLabel').textContent = `Zbývá v balíčku: ${gameState.pool.length} karet`;
+
+        const cardContainer = document.getElementById('paniniCardContainer');
+        cardContainer.innerHTML = renderPaniniStickerCardHtml(c);
+
+        if (!c) return;
+
+        const previewTotal = auc.currentBid + auc.stagedAdd;
+        document.getElementById('aucCurrentBid').textContent = previewTotal.toLocaleString('cs-CZ');
+
+        const pendingEl = document.getElementById('aucPendingHint');
+        if (auc.stagedAdd > 0) {
+          pendingEl.textContent = `Základ ${auc.currentBid.toLocaleString('cs-CZ')} + žetony ${auc.stagedAdd.toLocaleString('cs-CZ')}`;
+          pendingEl.classList.remove('hidden');
+        } else {
+          pendingEl.classList.add('hidden');
+        }
+
+        const leaderEl = document.getElementById('aucLeaderBadge');
+        if (auc.leader === 'pelcik') {
+          leaderEl.textContent = 'Pelcík (Ty)';
+          leaderEl.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 inline-block mt-0.5';
+        } else if (auc.leader === 'david') {
+          leaderEl.textContent = 'David • Online';
+          leaderEl.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 inline-block mt-0.5';
+        } else {
+          leaderEl.textContent = 'Startovní cena';
+          leaderEl.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 inline-block mt-0.5';
+        }
+
+        document.getElementById('davidThinkSpinner').classList.toggle('hidden', !auc.davidThinking);
+        document.getElementById('davidAucMsg').textContent = auc.davidMsg;
+
+        const histEl = document.getElementById('aucHistoryList');
+        document.getElementById('aucHistoryCount').textContent = `${gameState.auctionHistory.length} hráčů`;
+        if (gameState.auctionHistory.length === 0) {
+          histEl.innerHTML = '<div class="text-slate-500 text-center py-2">Zatím neproběhl žádný nákup.</div>';
+        } else {
+          histEl.innerHTML = gameState.auctionHistory
+            .slice(0, 10)
+            .map((h) => {
+              const who =
+                h.winnerId === 'pelcik'
+                  ? '<span class="text-emerald-300 font-black">Pelcík</span>'
+                  : '<span class="text-cyan-300 font-black">David (Online)</span>';
+              return `
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <span class="truncate pr-2 font-bold text-white">${escapeHtml(h.name)} <span class="text-[10px] text-slate-400">(${h.pos} ${h.ovr})</span></span>
+                  <span class="shrink-0 tabular-nums">${who} • ${h.price.toLocaleString('cs-CZ')}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      function renderSquadScreen() {
+        const pTeam = gameState.teams.pelcik;
+        const dTeam = gameState.teams.david;
+        const pRat = getTeamRatings(pTeam);
+        const dRat = getTeamRatings(dTeam);
+
+        document.getElementById('cmpPelcikAtt').textContent = String(pRat.att);
+        document.getElementById('cmpDavidAtt').textContent = String(dRat.att);
+        document.getElementById('cmpPelcikMid').textContent = String(pRat.mid);
+        document.getElementById('cmpDavidMid').textContent = String(dRat.mid);
+        document.getElementById('cmpPelcikDef').textContent = String(pRat.def);
+        document.getElementById('cmpDavidDef').textContent = String(dRat.def);
+
+        const diff = pRat.overall - dRat.overall;
+        document.getElementById('squadCompareVerdict').textContent =
+          diff > 1 ? `Pelcík silnější (+${diff} OVR)` : diff < -1 ? `David silnější (+${Math.abs(diff)} OVR)` : 'Vyrovnané týmy';
+
+        const isPelcik = gameState.squadViewOwner === 'pelcik';
+        const activeTeam = isPelcik ? pTeam : dTeam;
+        const activeRat = isPelcik ? pRat : dRat;
+
+        document.getElementById('btnShowPelcikSquad').className = isPelcik
+          ? 'py-2 px-3 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition'
+          : 'py-2 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 transition';
+        document.getElementById('btnShowDavidSquad').className = !isPelcik
+          ? 'py-2 px-3 rounded-xl text-xs font-black bg-cyan-400 text-slate-950 transition'
+          : 'py-2 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 transition';
+
+        document.getElementById('squadFormationSelect').value = activeTeam.formation;
+        const ownerTitle = isPelcik ? 'Pelcík' : 'David • Online';
+        document.getElementById('pitchHeaderLabel').textContent =
+          `${ownerTitle} • ${activeTeam.formation} • OVR ${activeRat.overall}`;
+
+        const slotsDef = FORMATIONS[activeTeam.formation] || FORMATIONS['4-3-3'];
+        const squadMap = new Map(activeTeam.squad.map((p) => [p.id, p]));
+
+        const rows = [
+          slotsDef.filter((s) => s.pos === 'ATT'),
+          slotsDef.filter((s) => s.pos === 'MID'),
+          slotsDef.filter((s) => s.pos === 'DEF'),
+          slotsDef.filter((s) => s.pos === 'GK')
+        ].filter((r) => r.length > 0);
+
+        document.getElementById('pitchGridRows').innerHTML = rows
+          .map((row) => {
+            const gridCols =
+              row.length === 1
+                ? 'grid-cols-1 max-w-[115px] mx-auto'
+                : row.length === 2
+                ? 'grid-cols-2 max-w-[230px] mx-auto'
+                : row.length === 3
+                ? 'grid-cols-3'
+                : row.length === 4
+                ? 'grid-cols-4'
+                : 'grid-cols-5';
+
+            return `<div class="grid ${gridCols} gap-1">${row
+              .map((slot) => {
+                const player = squadMap.get(activeTeam.slots[slot.id]);
+                const selected = isPelcik && gameState.selectedPitchSlot === slot.id;
+                const shortName = player ? player.name.replace(' (Volný)', '').split(' ').slice(-1)[0] : 'Volné';
+                const isPaniniStar = player && !player.isFreeAgent;
+                return `
+                  <button
+                    type="button"
+                    data-pitch-slot="${slot.id}"
+                    class="pitch-slot-item rounded-xl py-1 px-1 text-center border transition flex flex-col items-center justify-center min-h-[64px] ${
+                      selected
+                        ? 'bg-emerald-400/35 border-emerald-200 ring-2 ring-emerald-300'
+                        : isPaniniStar
+                        ? 'bg-gradient-to-b from-teal-900/95 to-slate-950 border-amber-400/60 shadow'
+                        : 'bg-slate-950/80 border-slate-600/60'
+                    }"
+                  >
+                    <span class="text-[9px] font-black text-amber-300">${slot.label} • ${player ? player.ovr : 60}</span>
+                    ${player ? `<div class="scale-75 -my-2">${buildPlayerPortraitSvg(player, true)}</div>` : ''}
+                    <span class="text-[10px] font-extrabold text-white truncate w-full">${escapeHtml(shortName)}</span>
+                  </button>
+                `;
+              })
+              .join('')}</div>`;
+          })
+          .join('');
+
+        document.getElementById('rosterBoxTitle').textContent = `Kádr a lavička (${ownerTitle})`;
+        document.getElementById('rosterBoxCount').textContent = `${activeTeam.squad.length} hráčů`;
+
+        const starterIds = new Set(Object.values(activeTeam.slots));
+        const sortedRoster = [...activeTeam.squad].sort((a, b) => b.ovr - a.ovr);
+
+        document.getElementById('rosterCardsList').innerHTML = sortedRoster
+          .map((p) => {
+            const inXI = starterIds.has(p.id);
+            return `
+              <button
+                type="button"
+                data-roster-player="${p.id}"
+                class="roster-player-item w-full text-left px-2.5 py-1.5 rounded-2xl border transition flex items-center justify-between gap-2 ${
+                  inXI ? 'bg-emerald-950/35 border-emerald-500/35' : 'bg-slate-950/85 border-slate-800 hover:border-slate-600'
+                }"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-teal-950/80 border border-teal-500/30 flex items-center justify-center overflow-hidden shrink-0">
+                    ${buildPlayerPortraitSvg(p, true)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white truncate">
+                      <span class="text-amber-300 font-black mr-1">${p.ovr}</span>${p.flag} ${escapeHtml(p.name)}
+                    </div>
+                    <div class="text-[10px] text-slate-400 truncate">${p.pos} • ${escapeHtml(p.club)}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-extrabold px-2 py-1 rounded-xl shrink-0 ${
+                  inXI ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-amber-300'
+                }">
+                  ${inXI ? 'Základ' : 'Střídat'}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function renderMatchScreen() {
+        const roundNum = Math.min(gameState.currentRound, LEAGUE_SCHEDULE.length);
+        const fixture = getRoundFixtureForPelcik(roundNum);
+
+        document.getElementById('fixtureRoundTitle').textContent = `${roundNum}. kolo ligy`;
+        document.getElementById('fixtureMatchBadge').textContent = fixture.isExhibition
+          ? 'Exhibiční šlágr kola'
+          : 'Ligový zápas';
+
+        const lines = fixture.scheduleItem.matches.map(([id1, id2]) => {
+          const highlight = id1 === 'pelcik' || id2 === 'pelcik';
+          return `<div class="px-2.5 py-1.5 rounded-xl ${
+            highlight ? 'bg-emerald-950/50 border border-emerald-500/35 font-extrabold text-white' : 'bg-slate-950/70 text-slate-300'
+          } flex justify-between"><span>${getDisplayTeamName(id1)} vs. ${getDisplayTeamName(id2)}</span><span>${highlight ? 'Živě' : 'Simulace'}</span></div>`;
+        });
+        if (fixture.isExhibition) {
+          lines.unshift(
+            `<div class="px-2.5 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-500/35 font-extrabold text-white flex justify-between"><span>Pelcík vs. David • Online</span><span>Živě</span></div>`
+          );
+        }
+        document.getElementById('roundFixturesPreview').innerHTML = lines.join('');
+
+        const m = gameState.match;
+        const hId = m.status === 'idle' ? fixture.homeId : m.homeId;
+        const aId = m.status === 'idle' ? fixture.awayId : m.awayId;
+        const homeTeam = gameState.teams[hId];
+        const awayTeam = gameState.teams[aId];
+
+        document.getElementById('matchHomeName').textContent = getDisplayTeamName(hId);
+        document.getElementById('matchAwayName').textContent = getDisplayTeamName(aId);
+        document.getElementById('matchHomeOvr').textContent = `OVR ${getTeamRatings(homeTeam).overall}`;
+        document.getElementById('matchAwayOvr').textContent = `OVR ${getTeamRatings(awayTeam).overall}`;
+        document.getElementById('matchScoreDisplay').textContent = `${m.score.home} : ${m.score.away}`;
+        document.getElementById('matchFormationsDisplay').textContent =
+          `${homeTeam.formation || '4-3-3'} vs ${awayTeam.formation || '4-3-3'}`;
+        document.getElementById('liveMinuteText').textContent = `${m.minute}'`;
+        document.getElementById('btnMatchSpeed').textContent = `${m.speed}x`;
+
+        const badge = document.getElementById('liveMatchBadge');
+        if (m.status === 'running') {
+          badge.textContent = 'LIVE • HRAJE SE';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        } else if (m.status === 'finished') {
+          badge.textContent = 'KONEC ZÁPASU';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
+        } else {
+          badge.textContent = 'PŘIPRAVENO K VÝKOPU';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800 text-teal-300';
+        }
+
+        const scorersEl = document.getElementById('matchScorersBox');
+        if (m.scorers.length === 0) {
+          scorersEl.innerHTML = '<div class="text-slate-500 text-center">Zatím bez branek</div>';
+        } else {
+          scorersEl.innerHTML = m.scorers
+            .map(
+              (s) =>
+                `<div class="flex justify-between"><span class="font-bold text-teal-300">${escapeHtml(s.teamName)}</span><span class="text-white">${escapeHtml(s.scorer)} (${s.minute}')</span></div>`
+            )
+            .join('');
+        }
+
+        document.getElementById('trackerActionPill').textContent = m.actionLabel;
+        const ballEl = document.getElementById('trackerBall');
+        ballEl.style.left = `${m.ballPos.x}%`;
+        ballEl.style.top = `${m.ballPos.y}%`;
+
+        document.getElementById('pitchZoneDef').classList.toggle('zone-active', m.status === 'running' && m.activeZone === 'def');
+        document.getElementById('pitchZoneMid').classList.toggle('zone-active', m.status === 'running' && m.activeZone === 'mid');
+        document.getElementById('pitchZoneAtt').classList.toggle('zone-active', m.status === 'running' && m.activeZone === 'att');
+
+        document.getElementById('liveStatPoss').textContent = `${m.possHome}% – ${100 - m.possHome}%`;
+        document.getElementById('liveStatDanger').textContent = `${m.danger.home} – ${m.danger.away}`;
+        document.getElementById('liveStatShots').textContent = `${m.shots.home} (${m.posts.home} tyč) – ${m.shots.away}`;
+
+        const curTac = gameState.teams.pelcik.tactic;
+        document.querySelectorAll('.m-tactic-btn').forEach((btn) => {
+          const t = btn.getAttribute('data-match-tactic');
+          btn.className =
+            t === curTac
+              ? 'm-tactic-btn py-2.5 px-1.5 rounded-xl bg-emerald-500 border border-emerald-400 text-[11px] font-black text-slate-950 transition'
+              : 'm-tactic-btn py-2.5 px-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-black text-slate-200 transition';
+        });
+        document.getElementById('matchTacticHint').textContent = getTacticProfile(curTac).label;
+
+        const playBtn = document.getElementById('btnPlayRoundMatch');
+        playBtn.disabled = m.status === 'running';
+        playBtn.textContent =
+          m.status === 'running'
+            ? `⏳ Zápas probíhá (${m.minute}')...`
+            : gameState.roundCompleted
+            ? '🏆 Sezóna dohrána (přejdi do Ligy)'
+            : `▶ Odehrát ${gameState.currentRound}. kolo ligy`;
+
+        document.getElementById('matchEventsCount').textContent = `${m.events.length} událostí`;
+        const feedEl = document.getElementById('matchCommentaryFeed');
+        if (m.events.length === 0) {
+          feedEl.innerHTML = '<div class="text-slate-500 text-center py-4">Spusť kolo a sleduj všechny šance, tyče, karty i brejky.</div>';
+        } else {
+          feedEl.innerHTML = m.events
+            .map((ev) => {
+              const cls =
+                ev.type === 'goal'
+                  ? 'bg-emerald-950/70 border-emerald-400/50 text-emerald-200 font-extrabold'
+                  : ev.type === 'post' || ev.type === 'counter'
+                  ? 'bg-amber-950/50 border-amber-400/40 text-amber-200 font-semibold'
+                  : ev.type === 'card'
+                  ? 'bg-yellow-950/40 border-yellow-500/35 text-yellow-200'
+                  : 'bg-slate-950/80 border-slate-800 text-slate-300';
+              return `
+                <div class="px-2.5 py-1.5 rounded-xl border ${cls} flex items-start gap-2">
+                  <span class="font-black text-teal-300 shrink-0 tabular-nums">${ev.minute}'</span>
+                  <span>${escapeHtml(ev.text)}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      function renderLeagueScreen() {
+        document.getElementById('leagueSeasonBadge').textContent = gameState.seasonYear;
+        document.getElementById('profileDavidOvr').textContent = `OVR ${getTeamRatings(gameState.teams.david).overall}`;
+
+        const sortedTeams = Object.values(gameState.teams).sort((a, b) => {
+          if (b.stats.pts !== a.stats.pts) return b.stats.pts - a.stats.pts;
+          const gdA = a.stats.gf - a.stats.ga;
+          const gdB = b.stats.gf - b.stats.ga;
+          if (gdB !== gdA) return gdB - gdA;
+          return b.stats.gf - a.stats.gf;
+        });
+
+        document.getElementById('leagueTableBody').innerHTML = sortedTeams
+          .map((t, index) => {
+            const ovr = getTeamRatings(t).overall;
+            const highlight = t.id === 'pelcik' ? 'bg-emerald-950/35' : t.id === 'david' ? 'bg-cyan-950/25' : '';
+            const titleName = t.id === 'david' ? 'David • Online' : t.name;
+            return `
+              <tr class="${highlight}">
+                <td class="py-2.5 pr-1 font-black text-slate-400">${index + 1}.</td>
+                <td class="py-2.5">
+                  <div class="font-extrabold text-white">${escapeHtml(titleName)}</div>
+                  <div class="text-[10px] text-slate-400">${escapeHtml(t.tag)}</div>
+                </td>
+                <td class="py-2.5 text-center font-black text-teal-300 tabular-nums">${ovr}</td>
+                <td class="py-2.5 text-center text-slate-300 tabular-nums">${t.stats.played}</td>
+                <td class="py-2.5 text-center text-slate-300 tabular-nums">${t.stats.gf}:${t.stats.ga}</td>
+                <td class="py-2.5 text-right font-black text-white tabular-nums">${t.stats.pts}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        const newSeasonBox = document.getElementById('newSeasonBox');
+        if (gameState.roundCompleted) {
+          const champ = sortedTeams[0];
+          const champName = champ.id === 'david' ? 'David (Online)' : champ.name;
+          document.getElementById('seasonChampionText').textContent =
+            `Vítězem sezóny ${gameState.seasonYear} je ${champName} (${champ.stats.pts} b.)! Zkontroluj posezónní smlouvy a odstartuj další ročník (+10 000 žetonů).`;
+          newSeasonBox.classList.remove('hidden');
+        } else {
+          newSeasonBox.classList.add('hidden');
+        }
+      }
+
+      function renderAlbumScreen() {
+        const pelcikOwned = gameState.teams.pelcik.squad.filter((p) => !p.isFreeAgent);
+        const davidOwned = gameState.teams.david.squad.filter((p) => !p.isFreeAgent);
+        const pelcikIds = new Set(pelcikOwned.map((p) => p.id));
+        const davidIds = new Set(davidOwned.map((p) => p.id));
+
+        document.getElementById('albumStatsSubtitle').textContent =
+          `Pelcík: ${pelcikOwned.length} karet • David (Online): ${davidOwned.length} karet • Celkem ${PANINI_DATABASE.length}`;
+
+        const filter = gameState.albumFilter || 'all';
+        let list = [...PANINI_DATABASE].sort((a, b) => b.ovr - a.ovr);
+
+        if (filter === 'pelcik') list = list.filter((c) => pelcikIds.has(c.id));
+        else if (filter === 'david') list = list.filter((c) => davidIds.has(c.id));
+        else if (filter === 'pool') list = list.filter((c) => !pelcikIds.has(c.id) && !davidIds.has(c.id));
+
+        const container = document.getElementById('albumGridContainer');
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="col-span-2 rounded-3xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-400">V této kategorii zatím nejsou žádné kartičky.</div>';
+          return;
+        }
+
+        container.innerHTML = list
+          .map((card) => {
+            const ownerTag = pelcikIds.has(card.id)
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-black text-[9px]">Pelcík</span>'
+              : davidIds.has(card.id)
+              ? '<span class="px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-black text-[9px]">David</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-slate-900/80 text-slate-300 font-bold text-[9px]">V balíčku</span>';
+
+            const bg = card.ovr >= 88 ? 'panini-sticker-gold' : 'panini-sticker-frame';
+            return `
+              <div class="${bg} rounded-2xl p-2 text-slate-900 flex flex-col justify-between shadow-md">
+                <div class="flex items-center justify-between">
+                  <span class="px-1.5 py-0.5 rounded-lg bg-slate-950 text-amber-300 font-black text-xs">${card.ovr} <span class="text-[9px] text-teal-300">${card.pos}</span></span>
+                  ${ownerTag}
+                </div>
+                <div class="flex flex-col items-center my-0.5">
+                  ${buildPlayerPortraitSvg(card, false)}
+                </div>
+                <div class="rounded-xl overflow-hidden bg-[#0f293a] text-white px-2 py-1">
+                  <div class="text-[11px] font-black truncate">${card.flag} ${escapeHtml(card.name)}</div>
+                  <div class="text-[9px] text-teal-200 truncate">${escapeHtml(card.club)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderContractsModal() {
+        const listEl = document.getElementById('contractsOffersList');
+        if (gameState.contracts.length === 0) {
+          listEl.innerHTML =
+            '<div class="text-slate-400 text-center py-6">Žádné aktivní přestupové nabídky. Objeví se po konci sezóny.</div>';
+          return;
+        }
+
+        listEl.innerHTML = gameState.contracts
+          .map(
+            (offer, idx) => `
+            <div class="p-3 rounded-2xl bg-slate-950 border border-amber-400/35 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-white">${escapeHtml(offer.playerName)} <span class="text-teal-300">(${offer.ovr})</span></span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Zájem: ${escapeHtml(offer.suitor)}</span>
+              </div>
+              <p class="text-[11px] text-slate-300">
+                ${escapeHtml(offer.playerName)} chce přestoupit do týmu <b>${escapeHtml(offer.suitor)}</b>. Můžeš zaplatit poplatek za udržení smlouvy, nebo ho prodat.
+              </p>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  data-contract-keep="${idx}"
+                  class="contract-keep-btn py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] transition"
+                >
+                  Udržet (-${offer.keepFee.toLocaleString('cs-CZ')})
+                </button>
+                <button
+                  type="button"
+                  data-contract-sell="${idx}"
+                  class="contract-sell-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-extrabold text-[11px] transition"
+                >
+                  Prodat (+${offer.sellValue.toLocaleString('cs-CZ')})
+                </button>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      // =========================================================================
+      // 11. POMOCNÉ FUNKCE A OVLÁDACÍ PRVKY
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function bindUiEvents() {
+        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            gameState.activeScreen = btn.getAttribute('data-nav');
+            renderAll();
+          });
+        });
+
+        document.getElementById('btnSoundToggle').addEventListener('click', (e) => {
+          soundEnabled = !soundEnabled;
+          e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+          showToast(soundEnabled ? 'Zvukové efekty zapnuty' : 'Zvukové efekty vypnuty');
+        });
+
+        document.getElementById('btnSpinWheel').addEventListener('click', () => {
+          if (gameState.pool.length === 0) {
+            showToast('Všechny karty už byly vylosovány.');
+            return;
+          }
+          clearTimeout(davidBidTimeout);
+          playSound('spin');
+          wheelRotationDeg += 720 + Math.floor(Math.random() * 360);
+          document.getElementById('wheelDisc').style.transform = `rotate(${wheelRotationDeg}deg)`;
+
+          if (gameState.auction.card && !gameState.auction.leader) {
+            gameState.pool.push(gameState.auction.card);
+          }
+
+          const drawn = drawBalancedCard(gameState.pool, gameState);
+          gameState.auction = {
+            card: drawn,
+            currentBid: drawn ? getBasePrice(drawn.ovr) : 0,
+            stagedAdd: 0,
+            leader: null,
+            davidThinking: false,
+            davidMsg: drawn
+              ? `Kolo vylosovalo: ${drawn.name} (${drawn.ovr} OVR). Kolik žetonů vložíš?`
+              : 'Balíček je prázdný.'
+          };
+          renderAuctionScreen();
+        });
+
+        document.querySelectorAll('.chip-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = Number(btn.getAttribute('data-chip')) || 0;
+            const auc = gameState.auction;
+            if (!auc.card) return;
+
+            const nextTotal = auc.currentBid + auc.stagedAdd + val;
+            if (nextTotal > gameState.teams.pelcik.budget) {
+              showToast('Nemáš dostatek žetonů v rozpočtu!');
+              return;
+            }
+            playSound('chip');
+            auc.stagedAdd += val;
+            renderAuctionScreen();
+          });
+        });
+
+        document.getElementById('btnResetStagedBid').addEventListener('click', () => {
+          gameState.auction.stagedAdd = 0;
+          renderAuctionScreen();
+        });
+
+        document.getElementById('btnConfirmBid').addEventListener('click', () => {
+          const auc = gameState.auction;
+          if (!auc.card) return;
+
+          const addAmount = auc.stagedAdd > 0 ? auc.stagedAdd : 500;
+          const newTotal = auc.currentBid + addAmount;
+          if (newTotal > gameState.teams.pelcik.budget) {
+            showToast('Nemáš dostatek žetonů!');
+            return;
+          }
+
+          playSound('chip');
+          auc.currentBid = newTotal;
+          auc.stagedAdd = 0;
+          auc.leader = 'pelcik';
+          renderAuctionScreen();
+          triggerDavidCounterBid();
+        });
+
+        document.getElementById('btnCloseOrPassAuction').addEventListener('click', () => {
+          const auc = gameState.auction;
+          if (!auc.card) return;
+          if (auc.leader === 'pelcik') {
+            settleCurrentAuction('pelcik');
+          } else {
+            settleCurrentAuction('david');
+          }
+        });
+
+        document.getElementById('btnShowPelcikSquad').addEventListener('click', () => {
+          gameState.squadViewOwner = 'pelcik';
+          gameState.selectedPitchSlot = null;
+          renderSquadScreen();
+        });
+
+        document.getElementById('btnShowDavidSquad').addEventListener('click', () => {
+          gameState.squadViewOwner = 'david';
+          gameState.selectedPitchSlot = null;
+          renderSquadScreen();
+        });
+
+        document.getElementById('squadFormationSelect').addEventListener('change', (e) => {
+          const team = gameState.teams[gameState.squadViewOwner];
+          team.formation = e.target.value;
+          autoFillBestEleven(team);
+          renderAll();
+          showToast(`Formace změněna na ${team.formation}`);
+        });
+
+        document.getElementById('btnAutoBestEleven').addEventListener('click', () => {
+          const team = gameState.teams[gameState.squadViewOwner];
+          autoFillBestEleven(team);
+          renderAll();
+          showToast('Nejlepší jedenáctka nasazena!');
+        });
+
+        document.getElementById('pitchGridRows').addEventListener('click', (e) => {
+          const btn = e.target.closest('.pitch-slot-item');
+          if (!btn) return;
+          if (gameState.squadViewOwner !== 'pelcik') {
+            showToast('Přepni na Pelcík (11ka) pro úpravu sestavy.');
+            return;
+          }
+          const slotId = btn.getAttribute('data-pitch-slot');
+          gameState.selectedPitchSlot = gameState.selectedPitchSlot === slotId ? null : slotId;
+          renderSquadScreen();
+        });
+
+        document.getElementById('rosterCardsList').addEventListener('click', (e) => {
+          const btn = e.target.closest('.roster-player-item');
+          if (!btn) return;
+          if (gameState.squadViewOwner !== 'pelcik') {
+            showToast('Přepni na Pelcík (11ka) pro střídání hráčů.');
+            return;
+          }
+
+          const pid = btn.getAttribute('data-roster-player');
+          const pelcikTeam = gameState.teams.pelcik;
+          const player = pelcikTeam.squad.find((p) => p.id === pid);
+          if (!player) return;
+
+          const slotsDef = FORMATIONS[pelcikTeam.formation] || FORMATIONS['4-3-3'];
+          const targetSlotId =
+            gameState.selectedPitchSlot ||
+            (slotsDef.find((s) => s.pos === player.pos && pelcikTeam.slots[s.id] !== pid) || slotsDef[0]).id;
+
+          const prevEntry = Object.entries(pelcikTeam.slots).find(([, val]) => val === pid);
+          const displacedPlayerId = pelcikTeam.slots[targetSlotId];
+
+          pelcikTeam.slots[targetSlotId] = pid;
+          if (prevEntry && prevEntry[0] !== targetSlotId && displacedPlayerId) {
+            pelcikTeam.slots[prevEntry[0]] = displacedPlayerId;
+          }
+
+          gameState.selectedPitchSlot = null;
+          if (gameState.match.status === 'running') {
+            pushMatchEvent(
+              gameState.match.minute,
+              'info',
+              `🔄 Střídání Pelcíka: do hry přichází ${player.name.replace(' (Volný)', '')}!`
+            );
+          }
+          renderAll();
+          showToast(`${player.name.replace(' (Volný)', '')} nasazen do základní 11ky!`);
+        });
+
+        document.querySelectorAll('.m-tactic-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            gameState.teams.pelcik.tactic = btn.getAttribute('data-match-tactic');
+            renderMatchScreen();
+          });
+        });
+
+        document.getElementById('btnQuickSubInMatch').addEventListener('click', () => {
+          gameState.activeScreen = 'squad';
+          gameState.squadViewOwner = 'pelcik';
+          renderAll();
+          showToast('Vyber hráče z lavičky pro vystřídání do hry.');
+        });
+
+        document.getElementById('btnMatchSpeed').addEventListener('click', () => {
+          const cur = gameState.match.speed;
+          gameState.match.speed = cur === 1 ? 2 : cur === 2 ? 4 : 1;
+          renderMatchScreen();
+        });
+
+        document.getElementById('btnPlayRoundMatch').addEventListener('click', () => {
+          startRoundLiveMatch();
+        });
+
+        document.getElementById('albumFilterSelect').addEventListener('change', (e) => {
+          gameState.albumFilter = e.target.value;
+          renderAlbumScreen();
+        });
+
+        document.getElementById('btnStartNextSeason').addEventListener('click', () => {
+          startNextSeason();
+        });
+
+        document.getElementById('btnOpenContractsModal').addEventListener('click', () => {
+          renderContractsModal();
+          document.getElementById('contractsModal').classList.remove('hidden');
+        });
+
+        document.getElementById('btnCloseContractsModal').addEventListener('click', () => {
+          document.getElementById('contractsModal').classList.add('hidden');
+        });
+
+        document.getElementById('contractsOffersList').addEventListener('click', (e) => {
+          const keepBtn = e.target.closest('.contract-keep-btn');
+          const sellBtn = e.target.closest('.contract-sell-btn');
+          if (!keepBtn && !sellBtn) return;
+
+          const idx = Number((keepBtn || sellBtn).getAttribute(keepBtn ? 'data-contract-keep' : 'data-contract-sell'));
+          const offer = gameState.contracts[idx];
+          if (!offer) return;
+
+          const pelcikTeam = gameState.teams.pelcik;
+          if (keepBtn) {
+            if (pelcikTeam.budget < offer.keepFee) {
+              showToast('Nemáš dostatek žetonů na poplatek za smlouvu!');
+              return;
+            }
+            pelcikTeam.budget -= offer.keepFee;
+            gameState.contracts.splice(idx, 1);
+            showToast(`${offer.playerName} zůstává u Pelcíka (-${offer.keepFee.toLocaleString('cs-CZ')}).`);
+          } else {
+            pelcikTeam.budget += offer.sellValue;
+            const pIdx = pelcikTeam.squad.findIndex((p) => p.id === offer.playerId);
+            if (pIdx >= 0) {
+              const removed = pelcikTeam.squad[pIdx];
+              const replacement = generateStarterFreeAgents('sub', 61, 64)[0];
+              replacement.pos = removed.pos;
+              pelcikTeam.squad.splice(pIdx, 1, replacement);
+              autoFillBestEleven(pelcikTeam);
+            }
+            gameState.contracts.splice(idx, 1);
+            showToast(`${offer.playerName} prodán do týmu ${offer.suitor} (+${offer.sellValue.toLocaleString('cs-CZ')})!`);
+          }
+          renderAll();
+        });
+
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          clearTimeout(matchInterval);
+          clearTimeout(davidBidTimeout);
+          gameState = createNewGameState();
+          document.getElementById('roundSummaryCard').classList.add('hidden');
+          renderAll();
+          showToast('Nová hra spuštěna! Rozpočet 100 000 žetonů.');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          gameState = createNewGameState();
+          bindUiEvents();
+          renderAll();
+        } catch (err) {
+          console.error('Chyba při spuštění hry:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
